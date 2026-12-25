@@ -23,7 +23,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #overlay.hidden{display:none}.panel{max-width:310px}.panel h1{color:var(--gold);font-size:clamp(26px,8vw,42px);line-height:1;margin:0 0 8px;text-shadow:3px 3px #9a482b}.panel p{font-size:12px;line-height:1.7;color:#c4e5e9}.panel .sub{color:#7fc2cc;font-size:10px;letter-spacing:2px;margin-bottom:22px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 .donate{background:#1676c5;border:1px solid #72b9ed;color:white;border-radius:5px;padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:.5px}.donation{display:none;position:absolute;inset:0;z-index:5;background:#06131bf2;align-items:center;justify-content:center;text-align:center;padding:20px}.donation.active{display:flex}.donation h2{color:var(--gold);font-size:22px}.donation p{font-size:12px;line-height:1.6;color:#c4e5e9}.donation img{width:min(68%,250px);background:#fff;padding:8px;border-radius:8px;display:block;margin:12px auto}.donation button{background:#1676c5;border:1px solid #72b9ed;color:#fff;padding:12px 18px;border-radius:5px;font-weight:900}.primary{background:linear-gradient(#ffe47c,#ffb62f);border:2px solid #fff0a4;color:#17232a;font-weight:900;letter-spacing:2px;padding:13px 25px;border-radius:5px;box-shadow:0 4px #8a4a1a;margin:10px 0}
-#hud{display:flex;flex:0 0 20px;justify-content:space-between;align-items:center;font-size:10px;color:#a9d1d5;padding:0 4px}.fuelbar{height:8px;width:100px;background:#263d43;border:1px solid #6b9290;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}.fuelbar i{display:block;height:100%;width:100%;background:#73e28a;transition:width .1s}
+#hud{display:flex;flex:0 0 20px;justify-content:space-between;align-items:center;font-size:10px;color:#a9d1d5;padding:0 4px}.fuelread{display:flex;align-items:center;gap:5px}.fuelread b{color:#e9fff1;font-size:11px;min-width:34px}.fuelbar{height:9px;width:clamp(74px,22vw,118px);background:#263d43;border:1px solid #6b9290;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}.fuelbar i{display:block;height:100%;width:100%;background:#73e28a;transition:width .1s}
 .controls{display:flex;flex:0 0 76px;min-height:76px;justify-content:space-between;align-items:center;gap:8px;height:76px;padding:2px 6px 5px;position:relative;z-index:30;width:100%;background:linear-gradient(180deg,#0b2029,#07131d);border:1px solid #416a75;border-radius:14px;box-shadow:0 4px 18px #0009}
 .pad{display:flex;gap:8px}.ctrl{width:54px;height:54px;border:1px solid #52808a;border-radius:12px;background:linear-gradient(#1b3b49,#102633);color:#d8faff;font-size:22px;box-shadow:0 3px #06131d;user-select:none}.ctrl:active,.ctrl.active{background:#276276;transform:translateY(2px);box-shadow:0 1px #06131d}
 .fire{width:68px;height:58px;border-color:#b55a42;background:linear-gradient(#9d473d,#572c31);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px}
@@ -35,7 +35,7 @@ footer{display:none}
 <div id="app">
 <header><div class="brand">RIVER RAID<small>MR@ SYSTEMS · 1982 / REIMAGINED</small></div><button class="donate" id="donate" type="button">♥ DOAR R$ 1</button><div class="stats"><div>SCORE<b id="score">00000</b></div><div>HI<b id="best">00000</b></div><div>JETS<b id="jets">3</b></div></div></header>
 <div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p>← → mover · ↑ acelerar · ↓ reduzir · ESPAÇO atirar<br>No celular, use os controles abaixo.</p><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div></div><section class="donation" id="donationPage" aria-label="Doação Pix"><div><h2>Obrigado por apoiar!</h2><p>Se você gostou do jogo, considere contribuir com R$ 1 via Pix.</p><img src="https://raw.githubusercontent.com/marceloedeiaamendola-star/Calculadora-Renda-Fixa/main/pix-doacao.png" alt="QR Code Pix para doação"><p>Abra o aplicativo do seu banco e escaneie o QR Code.</p><button id="back" type="button">VOLTAR AO JOGO</button></div></section></div>
-<div id="hud"><span>FUEL <span class="fuelbar"><i id="fuelbar"></i></span></span><span id="status">PRONTO PARA DECOLAR</span><span id="speed">VEL 1</span></div>
+<div id="hud"><span class="fuelread">FUEL <b id="fuelpct">100%</b><span class="fuelbar"><i id="fuelbar"></i></span></span><span id="status">PRONTO PARA DECOLAR</span><span id="speed">VEL 1</span></div>
 <div class="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft" aria-label="Esquerda">◀</button><button class="ctrl" data-key="ArrowRight" aria-label="Direita">▶</button></div><div class="pad"><button class="ctrl" data-key="ArrowDown" aria-label="Reduzir">−</button><button class="ctrl" data-key="ArrowUp" aria-label="Acelerar">+</button></div><button class="ctrl fire" data-key="Space">FIRE</button></div>
 <footer>CAROL SHAW · ACTIVISION CLASSIC · FEITO COM RESPEITO À HISTÓRIA</footer>
 </div>
@@ -46,7 +46,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=480,H=720,plane={x:240,y:565,w:27,h:42};
 const $=id=>document.getElementById(id);
 const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
-let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false;
+let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false,refuelSoundWait=0,refuelActive=false;
 $('best').textContent=String(best).padStart(5,'0');
 function sound(kind){
  if(muted)return;
@@ -55,10 +55,10 @@ function sound(kind){
   if(audio.state==='suspended')audio.resume();
   const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
   o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.0001,t);
-  const cfg={shot:[760,.055,'square'],boom:[105,.28,'sawtooth'],fuel:[620,.16,'triangle'],full:[1040,.22,'triangle'],warn:[420,.3,'square'],hit:[75,.38,'sawtooth'],bridge:[190,.5,'sawtooth'] }[kind]||[440,.1,'square'];
+  const cfg={shot:[760,.055,'square'],boom:[105,.28,'sawtooth'],fuel:[620,.16,'triangle'],refuel:[520,.32,'sine'],full:[1040,.22,'triangle'],warn:[420,.3,'square'],hit:[75,.38,'sawtooth'],bridge:[190,.5,'sawtooth'] }[kind]||[440,.1,'square'];
   o.type=cfg[2];o.frequency.setValueAtTime(cfg[0],t);
   if(kind==='boom'||kind==='hit'||kind==='bridge')o.frequency.exponentialRampToValueAtTime(38,t+cfg[1]);
-  else if(kind==='fuel'||kind==='full')o.frequency.exponentialRampToValueAtTime(cfg[0]*1.45,t+cfg[1]);
+  else if(kind==='fuel'||kind==='full')o.frequency.exponentialRampToValueAtTime(cfg[0]*1.45,t+cfg[1]);else if(kind==='refuel'){o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(980,t+.14);o.frequency.exponentialRampToValueAtTime(1320,t+.3)}
   g.gain.exponentialRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+cfg[1]);
   o.start(t);o.stop(t+cfg[1]+.02);
  }catch(e){}
@@ -66,7 +66,9 @@ function sound(kind){
 function river(y,dist=distance){
  const d=dist-y,center=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;
  const width=330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25;
- return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2)};
+ const phase=((d%7600)+7600)%7600;let fork=0;
+ if(phase>1900&&phase<3600){const edge=Math.min((phase-1900)/520,(3600-phase)/520,1);fork=Math.max(0,Math.min(1,edge))}
+ return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2),center,fork};
 }
 function startEngine(){
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(engineOsc)return;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;engineOsc=audio.createOscillator();engineGain=audio.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=76;engineGain.gain.value=.018;engineOsc.connect(filter);filter.connect(engineGain);engineGain.connect(audio.destination);engineOsc.start()}catch(e){}
@@ -76,8 +78,8 @@ function reset(){
  score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
 }
 function updateHud(){
- $('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('jets').textContent=jets;$('fuelbar').style.width=fuel+'%';$('fuelbar').style.background=fuel<25?'#ff625e':'#73e28a';$('speed').textContent='VEL '+Math.round(speed*2);
- $('status').textContent=fuel<25?'⚠ COMBUSTÍVEL BAIXO': 'MISSÃO EM ANDAMENTO';
+ $('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('jets').textContent=jets;$('fuelbar').style.width=fuel+'%';$('fuelbar').style.background=fuel<25?'#ff625e':fuel<50?'#f2c34e':'#73e28a';$('fuelpct').textContent=Math.ceil(fuel)+'%';$('speed').textContent='VEL '+Math.round(speed*2);
+ $('status').textContent=refuelActive?'⛽ REABASTECENDO':fuel<25?'⚠ COMBUSTÍVEL BAIXO': 'MISSÃO EM ANDAMENTO';
 }
 function addScore(n){score+=n;if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}}
 function spawnObject(){
@@ -105,16 +107,24 @@ function showEnd(){
  $('start').addEventListener('click',reset);
 }
 function drawLand(){
- ctx.fillStyle='#a3a64c';ctx.fillRect(0,0,W,H);
- for(let y=0;y<H;y+=18){const r=river(y);ctx.fillStyle='#1b5a45';ctx.fillRect(0,y,Math.max(0,r.l),18);ctx.fillRect(r.r,y,Math.max(0,W-r.r),18);
-  ctx.fillStyle='#b8b65b';for(let x=8;x<r.l;x+=31){const h=((x*17+y*7)%23);ctx.fillRect(x,y+h,2,3)}for(let x=r.r+8;x<W;x+=29){const h=((x*11+y*5)%21);ctx.fillRect(x,y+h,2,3)}
+ const land=ctx.createLinearGradient(0,0,W,H);land.addColorStop(0,'#153e32');land.addColorStop(.5,'#1b6047');land.addColorStop(1,'#102e2b');ctx.fillStyle=land;ctx.fillRect(0,0,W,H);
+ for(let y=0;y<H;y+=14){const r=river(y);ctx.fillStyle='#164c3a';ctx.fillRect(0,y,Math.max(0,r.l),14);ctx.fillRect(r.r,y,Math.max(0,W-r.r),14);
+  for(let x=8;x<r.l;x+=23){const h=(x*17+y*7)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}for(let x=r.r+8;x<W;x+=23){const h=(x*11+y*5)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}
  }
- for(let y=0;y<H;y+=8){const r=river(y);ctx.fillStyle=(Math.floor((distance-y)/12)%2)?'#17627a':'#1a6b80';ctx.fillRect(r.l,y,r.r-r.l,8)}
+ for(let y=0;y<H;y+=8){const r=river(y),water=ctx.createLinearGradient(r.l,y,r.r,y+8);water.addColorStop(0,'#0b5277');water.addColorStop(.25,'#0874a0');water.addColorStop(.55,'#1689b2');water.addColorStop(1,'#07516f');ctx.fillStyle=water;ctx.fillRect(r.l,y,r.r-r.l,8);
+  if(r.fork>.04){const iw=12+56*r.fork;ctx.fillStyle='#205d43';ctx.fillRect(r.center-iw/2,y,iw,8);ctx.fillStyle='#2c7650';ctx.fillRect(r.center-iw/2+3,y+1,iw-6,2)}
+  ctx.fillStyle='#7ed8e5';for(let k=0;k<4;k++){const x=r.l+((y*13+k*79+Math.floor(distance*.7))%(Math.max(1,r.r-r.l)));if(r.fork<.2||Math.abs(x-r.center)>35*r.fork)ctx.fillRect(x,y+2+(k%2)*3,7+(k%3)*4,1)}
+ }
+ // берег iluminado, com espuma sutil
+ for(let y=0;y<H;y+=5){const r=river(y);ctx.fillStyle='#c2a65c';ctx.fillRect(r.l,y,2,2);ctx.fillRect(r.r-2,y,2,2)}
 }
 function drawPlane(){
- ctx.save();ctx.translate(plane.x,plane.y);ctx.fillStyle=invuln>0&&frame%8<4?'#ffffff':'#f5f4db';
- ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(8,-4);ctx.lineTo(19,8);ctx.lineTo(19,13);ctx.lineTo(5,9);ctx.lineTo(4,19);ctx.lineTo(10,23);ctx.lineTo(10,26);ctx.lineTo(0,23);ctx.lineTo(-10,26);ctx.lineTo(-10,23);ctx.lineTo(-4,19);ctx.lineTo(-5,9);ctx.lineTo(-19,13);ctx.lineTo(-19,8);ctx.lineTo(-8,-4);ctx.closePath();ctx.fill();
- ctx.fillStyle='#d74e38';ctx.fillRect(-3,-7,6,20);ctx.fillStyle='#5bb7cf';ctx.fillRect(-3,-13,6,8);ctx.restore();
+ ctx.save();ctx.translate(plane.x,plane.y);if(invuln>0&&frame%8<4)ctx.globalAlpha=.45;
+ // F/A-18 estilizado com silhueta aerodinâmica, asas, estabilizadores e detalhes metálicos.
+ ctx.shadowColor='#66dfff';ctx.shadowBlur=10;ctx.fillStyle='#273b50';ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(5,-17);ctx.lineTo(28,2);ctx.lineTo(30,10);ctx.lineTo(9,5);ctx.lineTo(8,18);ctx.lineTo(15,25);ctx.lineTo(14,29);ctx.lineTo(2,24);ctx.lineTo(0,29);ctx.lineTo(-2,24);ctx.lineTo(-14,29);ctx.lineTo(-15,25);ctx.lineTo(-8,18);ctx.lineTo(-9,5);ctx.lineTo(-30,10);ctx.lineTo(-28,2);ctx.lineTo(-5,-17);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+ const metal=ctx.createLinearGradient(-18,-8,18,12);metal.addColorStop(0,'#52677b');metal.addColorStop(.25,'#dce7ee');metal.addColorStop(.55,'#8296a8');metal.addColorStop(.82,'#e7eef2');metal.addColorStop(1,'#455a70');ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(4,-18);ctx.lineTo(7,16);ctx.lineTo(11,24);ctx.lineTo(0,21);ctx.lineTo(-11,24);ctx.lineTo(-7,16);ctx.lineTo(-4,-18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#172b40';ctx.beginPath();ctx.ellipse(0,-12,4.2,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#76c9ef';ctx.beginPath();ctx.ellipse(0,-13,2.6,6.5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d84b3c';ctx.fillRect(-2,-1,4,15);ctx.fillStyle='#a9bdc8';ctx.fillRect(-23,5,8,2);ctx.fillRect(15,5,8,2);ctx.fillStyle='#f2c66e';ctx.fillRect(-4,23,3,3);ctx.fillRect(1,23,3,3);ctx.restore();
 }
 function drawObj(o){
  ctx.save();ctx.translate(o.x,o.y);
@@ -128,14 +138,14 @@ function drawObj(o){
 function update(dt){
  if(state!=='playing')return;frame++;const fast=keys.ArrowUp||keys.KeyW,slow=keys.ArrowDown||keys.KeyS;
  speed=Math.max(1.25,Math.min(5.2,speed+(fast?.075:slow?-.11:-.018)));
- distance+=speed*dt;fuel-=.0028*dt;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash()}
+ distance+=speed*dt;fuel-=.0028*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash()}
  if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
  if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
  plane.x=Math.max(14,Math.min(W-14,plane.x));
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&Math.abs(o.y-plane.y)<26&&Math.abs(o.x-plane.x)<30){const gain=Math.min(100-fuel,(slow?1.0:.36)*dt);fuel+=gain;if(gain>0.02&&frame%9<dt)sound('fuel');if(fuel>=99.8){fuel=100;sound('full')}o.collected=true}
+  if(o.type==='fuel'&&Math.abs(o.y-plane.y)<30&&Math.abs(o.x-plane.x)<34){const gain=Math.min(100-fuel,(slow?1.05:.42)*dt);fuel+=gain;if(gain>0.01){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8){fuel=100;if(!o.fullSound){sound('full');o.fullSound=true}}if(fuel>=100)o.collected=true}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<24&&Math.abs(o.x-plane.x)<25)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
  }
@@ -143,7 +153,7 @@ function update(dt){
  for(const s of shots){s.y-=9*dt;for(const o of objects){if(o.type!=='fuel'&&Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:20)&&Math.abs(s.y-o.y)<20){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='heli'?150:o.type==='jet'?100:60);explode(o.x,o.y);o.dead=true}}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
- const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8)crash();
+ const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+7))crash();
  updateHud();
 }
 function render(){
