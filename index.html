@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07131d">
+<meta name="description" content="River Raid — uma homenagem jogável ao clássico dos videogames.">
+<title>River Raid — MR@ Systems</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#07131d;--panel:#102534;--cyan:#55e6e0;--gold:#ffd45a;--red:#ff625e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#efffff;touch-action:none}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 25%,#173748 0,#07131d 70%)}
+#app{width:min(100vw,56.25vh);height:min(100dvh,177.78vw);max-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);gap:7px}
+header{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:2px 4px}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(14px,4vw,20px)}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#82b9c2;margin-top:2px}
+.stats{display:flex;gap:12px;text-align:right;font-size:10px;color:#9cc8d0}.stats b{display:block;color:#fff;font-size:15px;margin-top:2px}
+#stage{position:relative;flex:1;min-height:0;border:2px solid #4c8290;border-radius:8px;overflow:hidden;background:#123c50;box-shadow:0 0 25px #0009,0 0 22px #35c9d322}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06131bdc;text-align:center;padding:24px}
+#overlay.hidden{display:none}.panel{max-width:310px}.panel h1{color:var(--gold);font-size:clamp(26px,8vw,42px);line-height:1;margin:0 0 8px;text-shadow:3px 3px #9a482b}.panel p{font-size:12px;line-height:1.7;color:#c4e5e9}.panel .sub{color:#7fc2cc;font-size:10px;letter-spacing:2px;margin-bottom:22px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.primary{background:linear-gradient(#ffe47c,#ffb62f);border:2px solid #fff0a4;color:#17232a;font-weight:900;letter-spacing:2px;padding:13px 25px;border-radius:5px;box-shadow:0 4px #8a4a1a;margin:10px 0}
+#hud{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#a9d1d5;padding:0 4px}.fuelbar{height:8px;width:100px;background:#263d43;border:1px solid #6b9290;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}.fuelbar i{display:block;height:100%;width:100%;background:#73e28a;transition:width .1s}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;height:82px;padding:2px 2px 5px}
+.pad{display:flex;gap:8px}.ctrl{width:58px;height:58px;border:1px solid #52808a;border-radius:12px;background:linear-gradient(#1b3b49,#102633);color:#d8faff;font-size:22px;box-shadow:0 3px #06131d;user-select:none}.ctrl:active,.ctrl.active{background:#276276;transform:translateY(2px);box-shadow:0 1px #06131d}
+.fire{width:72px;height:66px;border-color:#b55a42;background:linear-gradient(#9d473d,#572c31);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px}
+footer{text-align:center;color:#527783;font-size:9px;letter-spacing:1.5px;padding-bottom:2px}
+@media(min-width:700px){#app{height:min(94vh,900px);width:min(58vh,540px)}.controls{height:90px}.ctrl{width:66px;height:66px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">RIVER RAID<small>MR@ SYSTEMS · 1982 / REIMAGINED</small></div><div class="stats"><div>SCORE<b id="score">00000</b></div><div>HI<b id="best">00000</b></div><div>JETS<b id="jets">3</b></div></div></header>
+<div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p>← → mover · ↑ acelerar · ↓ reduzir · ESPAÇO atirar<br>No celular, use os controles abaixo.</p><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div></div></div></div>
+<div id="hud"><span>FUEL <span class="fuelbar"><i id="fuelbar"></i></span></span><span id="status">PRONTO PARA DECOLAR</span><span id="speed">VEL 1</span></div>
+<div class="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft" aria-label="Esquerda">◀</button><button class="ctrl" data-key="ArrowRight" aria-label="Direita">▶</button></div><div class="pad"><button class="ctrl" data-key="ArrowDown" aria-label="Reduzir">−</button><button class="ctrl" data-key="ArrowUp" aria-label="Acelerar">+</button></div><button class="ctrl fire" data-key="Space">FIRE</button></div>
+<footer>CAROL SHAW · ACTIVISION CLASSIC · FEITO COM RESPEITO À HISTÓRIA</footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=480,H=720,plane={x:240,y:565,w:27,h:42};
+const $=id=>document.getElementById(id);
+const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
+let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,muted=false;
+$('best').textContent=String(best).padStart(5,'0');
+function sound(kind){
+ if(muted)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+  o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.0001,t);
+  const cfg={shot:[760,.055,'square'],boom:[105,.28,'sawtooth'],fuel:[620,.16,'triangle'],full:[1040,.22,'triangle'],warn:[420,.3,'square'],hit:[75,.38,'sawtooth'],bridge:[190,.5,'sawtooth'] }[kind]||[440,.1,'square'];
+  o.type=cfg[2];o.frequency.setValueAtTime(cfg[0],t);
+  if(kind==='boom'||kind==='hit'||kind==='bridge')o.frequency.exponentialRampToValueAtTime(38,t+cfg[1]);
+  else if(kind==='fuel'||kind==='full')o.frequency.exponentialRampToValueAtTime(cfg[0]*1.45,t+cfg[1]);
+  g.gain.exponentialRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+cfg[1]);
+  o.start(t);o.stop(t+cfg[1]+.02);
+ }catch(e){}
+}
+function river(y,dist=distance){
+ const d=dist-y,center=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;
+ const width=330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25;
+ return {l:center-width/2,r:center+width/2};
+}
+function reset(){
+ score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
+}
+function updateHud(){
+ $('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('jets').textContent=jets;$('fuelbar').style.width=fuel+'%';$('fuelbar').style.background=fuel<25?'#ff625e':'#73e28a';$('speed').textContent='VEL '+Math.round(speed*2);
+ $('status').textContent=fuel<25?'⚠ COMBUSTÍVEL BAIXO': 'MISSÃO EM ANDAMENTO';
+}
+function addScore(n){score+=n;if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}}
+function spawnObject(){
+ const y=-35,riverNow=river(y),typeRoll=Math.random();
+ let type=typeRoll<.34?'boat':typeRoll<.55?'heli':typeRoll<.72?'jet':typeRoll<.87?'fuel':'bridge';
+ if(type==='bridge'){objects.push({type,x:(riverNow.l+riverNow.r)/2,y,w:riverNow.r-riverNow.l,h:18,hp:1});return}
+ const x=riverNow.l+35+Math.random()*Math.max(40,riverNow.r-riverNow.l-70);
+ objects.push({type,x,y,w:type==='fuel'?32:28,h:type==='fuel'?30:27,phase:Math.random()*7,hp:1});
+}
+function fire(){
+ if(shotWait>0||state!=='playing')return;shots.push({x:plane.x,y:plane.y-24});shotWait=13;sound('shot');
+}
+function explode(x,y,color='#ffbd55'){
+ for(let i=0;i<13;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:24+Math.random()*14,color})}
+ sound('boom');
+}
+function crash(){
+ if(invuln>0)return;
+ explode(plane.x,plane.y,'#ff765e');sound('hit');jets--;updateHud();
+ if(jets<=0){state='over';showEnd()}else{plane.x=240;fuel=Math.max(fuel,35);invuln=130;objects=objects.filter(o=>o.y<plane.y-50)}
+}
+function showEnd(){
+ $('overlay').classList.remove('hidden');
+ $('overlay').innerHTML='<div class="panel"><div class="sub">FIM DE MISSÃO</div><h1>GAME OVER</h1><p>PONTUAÇÃO: <b>'+String(score).padStart(5,'0')+'</b><br>RECORDE: <b>'+String(best).padStart(5,'0')+'</b></p><button class="primary" id="start">JOGAR NOVAMENTE</button><div class="sub">RIVER RAID · MR@ SYSTEMS</div></div>';
+ $('start').addEventListener('click',reset);
+}
+function drawLand(){
+ ctx.fillStyle='#a3a64c';ctx.fillRect(0,0,W,H);
+ for(let y=0;y<H;y+=18){const r=river(y);ctx.fillStyle='#1b5a45';ctx.fillRect(0,y,Math.max(0,r.l),18);ctx.fillRect(r.r,y,Math.max(0,W-r.r),18);
+  ctx.fillStyle='#b8b65b';for(let x=8;x<r.l;x+=31){const h=((x*17+y*7)%23);ctx.fillRect(x,y+h,2,3)}for(let x=r.r+8;x<W;x+=29){const h=((x*11+y*5)%21);ctx.fillRect(x,y+h,2,3)}
+ }
+ for(let y=0;y<H;y+=8){const r=river(y);ctx.fillStyle=(Math.floor((distance-y)/12)%2)?'#17627a':'#1a6b80';ctx.fillRect(r.l,y,r.r-r.l,8)}
+}
+function drawPlane(){
+ ctx.save();ctx.translate(plane.x,plane.y);ctx.fillStyle=invuln>0&&frame%8<4?'#ffffff':'#f5f4db';
+ ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(8,-4);ctx.lineTo(19,8);ctx.lineTo(19,13);ctx.lineTo(5,9);ctx.lineTo(4,19);ctx.lineTo(10,23);ctx.lineTo(10,26);ctx.lineTo(0,23);ctx.lineTo(-10,26);ctx.lineTo(-10,23);ctx.lineTo(-4,19);ctx.lineTo(-5,9);ctx.lineTo(-19,13);ctx.lineTo(-19,8);ctx.lineTo(-8,-4);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#d74e38';ctx.fillRect(-3,-7,6,20);ctx.fillStyle='#5bb7cf';ctx.fillRect(-3,-13,6,8);ctx.restore();
+}
+function drawObj(o){
+ ctx.save();ctx.translate(o.x,o.y);
+ if(o.type==='boat'){ctx.fillStyle='#d7d0a4';ctx.fillRect(-15,-8,30,16);ctx.fillStyle='#b84b3d';ctx.fillRect(-7,-13,14,9);ctx.fillStyle='#f6e5b0';ctx.fillRect(-2,-17,4,5)}
+ else if(o.type==='heli'){ctx.fillStyle='#e4b74e';ctx.fillRect(-12,-7,24,14);ctx.fillRect(-4,-12,10,7);ctx.fillStyle='#2c3435';ctx.fillRect(-20,-15,40,3);ctx.fillRect(11,-2,13,3);ctx.fillStyle='#d8e7d4';ctx.fillRect(-5,-4,7,4)}
+ else if(o.type==='jet'){ctx.fillStyle='#d8d8c6';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(6,0);ctx.lineTo(16,8);ctx.lineTo(16,12);ctx.lineTo(3,8);ctx.lineTo(0,15);ctx.lineTo(-3,8);ctx.lineTo(-16,12);ctx.lineTo(-16,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill()}
+ else if(o.type==='fuel'){ctx.fillStyle='#f1df75';ctx.fillRect(-15,-14,30,28);ctx.fillStyle='#bb493d';ctx.fillRect(-11,-10,22,20);ctx.fillStyle='#fff1a0';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('F',0,5)}
+ else if(o.type==='bridge'){ctx.fillStyle='#e6c18a';ctx.fillRect(-o.w/2,-9,o.w,18);ctx.fillStyle='#9c593d';for(let x=-o.w/2+5;x<o.w/2;x+=18)ctx.fillRect(x,-9,7,18);ctx.fillStyle='#fff2bd';ctx.fillRect(-o.w/2,-2,o.w,4)}
+ ctx.restore();
+}
+function update(dt){
+ if(state!=='playing')return;frame++;const fast=keys.ArrowUp||keys.KeyW,slow=keys.ArrowDown||keys.KeyS;
+ speed=Math.max(1.25,Math.min(5.2,speed+(fast?.075:slow?-.11:-.018)));
+ distance+=speed*dt;fuel-=.0028*speed*dt;if(fuel<=0){fuel=0;crash()}
+ if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
+ if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
+ plane.x=Math.max(14,Math.min(W-14,plane.x));
+ if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
+ spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
+ for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
+  if(o.type==='fuel'&&Math.abs(o.y-plane.y)<26&&Math.abs(o.x-plane.x)<30){const gain=Math.min(100-fuel,(slow?1.0:.36)*dt);fuel+=gain;if(gain>0.02&&frame%9<dt)sound('fuel');if(fuel>=99.8){fuel=100;sound('full')}o.collected=true}
+  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<24&&Math.abs(o.x-plane.x)<25)crash();
+  if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
+ }
+ objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
+ for(const s of shots){s.y-=9*dt;for(const o of objects){if(o.type!=='fuel'&&Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:20)&&Math.abs(s.y-o.y)<20){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='heli'?150:o.type==='jet'?100:60);explode(o.x,o.y);o.dead=true}}}}
+ shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
+ const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8)crash();
+ updateHud();
+}
+function render(){
+ ctx.clearRect(0,0,W,H);drawLand();
+ for(const o of objects)drawObj(o);
+ ctx.fillStyle='#ffe58b';for(const s of shots)ctx.fillRect(s.x-2,s.y-9,4,13);
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
+ drawPlane();
+ // HUD strip
+ ctx.fillStyle='#071923';ctx.fillRect(0,0,W,30);ctx.fillStyle='#d4f0df';ctx.font='bold 13px monospace';ctx.fillText('RIVER RAID',12,20);ctx.fillStyle='#f6db72';ctx.fillText('SECTOR '+(1+Math.floor(distance/2100)),365,20);
+}
+function loop(t){const dt=Math.min(2.2,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
+$('start').addEventListener('click',reset);
+touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;b.classList.add('active');if(k==='Space')fire()};const up=e=>{e.preventDefault();keys[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire();if(e.code==='KeyP'&&state==='playing')state='paused';else if(e.code==='KeyP'&&state==='paused')state='playing'});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
