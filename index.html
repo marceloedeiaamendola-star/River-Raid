@@ -45,7 +45,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=480,H=720,plane={x:240,y:565,w:27,h:42};
 const $=id=>document.getElementById(id);
 const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
-let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,muted=false;
+let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false;
 $('best').textContent=String(best).padStart(5,'0');
 function sound(kind){
  if(muted)return;
@@ -65,9 +65,13 @@ function sound(kind){
 function river(y,dist=distance){
  const d=dist-y,center=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;
  const width=330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25;
- return {l:center-width/2,r:center+width/2};
+ return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2)};
+}
+function startEngine(){
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(engineOsc)return;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;engineOsc=audio.createOscillator();engineGain=audio.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=76;engineGain.gain.value=.018;engineOsc.connect(filter);filter.connect(engineGain);engineGain.connect(audio.destination);engineOsc.start()}catch(e){}
 }
 function reset(){
+ startEngine();
  score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
 }
 function updateHud(){
@@ -123,7 +127,7 @@ function drawObj(o){
 function update(dt){
  if(state!=='playing')return;frame++;const fast=keys.ArrowUp||keys.KeyW,slow=keys.ArrowDown||keys.KeyS;
  speed=Math.max(1.25,Math.min(5.2,speed+(fast?.075:slow?-.11:-.018)));
- distance+=speed*dt;fuel-=.0028*speed*dt;if(fuel<=0){fuel=0;crash()}
+ distance+=speed*dt;fuel-=.0028*dt;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash()}
  if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
  if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
  plane.x=Math.max(14,Math.min(W-14,plane.x));
