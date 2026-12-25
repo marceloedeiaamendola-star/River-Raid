@@ -152,6 +152,8 @@ function render(){
 }
 function loop(t){const dt=Math.min(2.2,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
 $('start').addEventListener('click',reset);
+$('donate').addEventListener('click',()=>{$('donationPage').classList.add('active');$('overlay').classList.add('hidden')});
+$('back').addEventListener('click',()=>{$('donationPage').classList.remove('active');if(state==='title'||state==='over')$('overlay').classList.remove('hidden')});
 touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;b.classList.add('active');if(k==='Space')fire()};const up=e=>{e.preventDefault();keys[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire();if(e.code==='KeyP'&&state==='playing')state='paused';else if(e.code==='KeyP'&&state==='paused')state='playing'});
 window.addEventListener('keyup',e=>keys[e.code]=false);
