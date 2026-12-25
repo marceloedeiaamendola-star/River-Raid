@@ -12,22 +12,22 @@
 :root{color-scheme:dark;--bg:#07131d;--panel:#102534;--cyan:#55e6e0;--gold:#ffd45a;--red:#ff625e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#efffff;touch-action:none}
 body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 25%,#173748 0,#07131d 70%)}
-#app{width:min(100vw,56.25svh);height:100svh;min-height:0;max-height:100svh;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),6px) 10px max(env(safe-area-inset-bottom),6px);gap:7px}
+#app{width:100vw;height:100dvh;min-height:0;max-height:100dvh;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),6px) 10px max(env(safe-area-inset-bottom),6px);gap:7px}
 header{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:2px 4px}
 .brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(14px,4vw,20px)}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#82b9c2;margin-top:2px}
 .stats{display:flex;gap:12px;text-align:right;font-size:10px;color:#9cc8d0}.stats b{display:block;color:#fff;font-size:15px;margin-top:2px}
-#stage{position:relative;flex:1;min-height:0;border:2px solid #4c8290;border-radius:8px;overflow:hidden;background:#123c50;box-shadow:0 0 25px #0009,0 0 22px #35c9d322}
+#stage{position:relative;flex:1;min-height:0;border:2px solid #4c8290;border-radius:8px;overflow:hidden;background:#123c50;box-shadow:0 0 25px #0009,0 0 22px #35c9d322;touch-action:none}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#06131bdc;text-align:center;padding:24px}
 #overlay.hidden{display:none}.panel{max-width:310px}.panel h1{color:var(--gold);font-size:clamp(26px,8vw,42px);line-height:1;margin:0 0 8px;text-shadow:3px 3px #9a482b}.panel p{font-size:12px;line-height:1.7;color:#c4e5e9}.panel .sub{color:#7fc2cc;font-size:10px;letter-spacing:2px;margin-bottom:22px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 .donate{background:#1676c5;border:1px solid #72b9ed;color:white;border-radius:5px;padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:.5px}.donation{display:none;position:absolute;inset:0;z-index:5;background:#06131bf2;align-items:center;justify-content:center;text-align:center;padding:20px}.donation.active{display:flex}.donation h2{color:var(--gold);font-size:22px}.donation p{font-size:12px;line-height:1.6;color:#c4e5e9}.donation img{width:min(68%,250px);background:#fff;padding:8px;border-radius:8px;display:block;margin:12px auto}.donation button{background:#1676c5;border:1px solid #72b9ed;color:#fff;padding:12px 18px;border-radius:5px;font-weight:900}.primary{background:linear-gradient(#ffe47c,#ffb62f);border:2px solid #fff0a4;color:#17232a;font-weight:900;letter-spacing:2px;padding:13px 25px;border-radius:5px;box-shadow:0 4px #8a4a1a;margin:10px 0}
 #hud{display:flex;flex:0 0 20px;justify-content:space-between;align-items:center;font-size:10px;color:#a9d1d5;padding:0 4px}.fuelbar{height:8px;width:100px;background:#263d43;border:1px solid #6b9290;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}.fuelbar i{display:block;height:100%;width:100%;background:#73e28a;transition:width .1s}
-.controls{display:flex;flex:0 0 82px;min-height:82px;justify-content:space-between;align-items:center;gap:8px;height:82px;padding:2px 2px 5px;position:relative;z-index:2}
+.controls{display:flex;flex:0 0 82px;min-height:82px;justify-content:space-between;align-items:center;gap:8px;height:82px;padding:2px 2px 5px;position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:min(calc(100vw - 28px),430px);background:linear-gradient(180deg,#0b2029ee,#07131df5);border:1px solid #416a75;border-radius:16px;box-shadow:0 4px 18px #0009}
 .pad{display:flex;gap:8px}.ctrl{width:58px;height:58px;border:1px solid #52808a;border-radius:12px;background:linear-gradient(#1b3b49,#102633);color:#d8faff;font-size:22px;box-shadow:0 3px #06131d;user-select:none}.ctrl:active,.ctrl.active{background:#276276;transform:translateY(2px);box-shadow:0 1px #06131d}
 .fire{width:72px;height:66px;border-color:#b55a42;background:linear-gradient(#9d473d,#572c31);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px}
-footer{flex:0 0 14px;text-align:center;color:#527783;font-size:9px;letter-spacing:1.2px;padding-bottom:2px;white-space:nowrap}
-@media(min-width:700px){#app{height:94vh;min-height:0;width:min(58vh,540px)}.controls{flex-basis:90px;height:90px;min-height:90px}.ctrl{width:66px;height:66px}}
+footer{display:none}
+@media(min-width:700px){#app{height:94dvh;min-height:0;width:min(58dvh,540px)}.controls{flex-basis:90px;height:90px;min-height:90px;bottom:14px}.ctrl{width:66px;height:66px}}
 </style>
 </head>
 <body>
@@ -162,35 +162,35 @@ touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault()
  // Gestos diretamente na tela do jogo: arrastar move; cima acelera; baixo freia; toque dispara.
  const stage=$('stage');
  let gesture=null;
+ const clearGesture=()=>{gesture=null;keys.ArrowUp=false;keys.ArrowDown=false};
  stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('.donation')||state!=='playing')return;
-  e.preventDefault();stage.setPointerCapture(e.pointerId);
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
- });
+  e.preventDefault();
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,planeX:plane.x,moved:false};
+ },{passive:false});
  stage.addEventListener('pointermove',e=>{
   if(!gesture||e.pointerId!==gesture.id)return;
   e.preventDefault();
-  const dx=e.clientX-gesture.lastX,dy=e.clientY-gesture.lastY;
-  if(Math.abs(e.clientX-gesture.x)+Math.abs(e.clientY-gesture.y)>9)gesture.moved=true;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(Math.abs(dx)+Math.abs(dy)>10)gesture.moved=true;
   if(gesture.moved){
    const rect=stage.getBoundingClientRect();
-   plane.x=Math.max(14,Math.min(W-14,plane.x+dx*(W/rect.width)));
-   // O sentido vertical acumulado define aceleração (para cima) ou freio (para baixo).
-   const vertical=e.clientY-gesture.y;
-   keys.ArrowUp=vertical < -18;
-   keys.ArrowDown=vertical > 18;
+   plane.x=Math.max(14,Math.min(W-14,gesture.planeX+dx*(W/rect.width)));
+   keys.ArrowUp=dy < -22;
+   keys.ArrowDown=dy > 22;
   }
-  gesture.lastX=e.clientX;gesture.lastY=e.clientY;
- });
+ },{passive:false});
  const endGesture=e=>{
   if(!gesture||e.pointerId!==gesture.id)return;
   e.preventDefault();
-  if(!gesture.moved)fire();
-  gesture=null;keys.ArrowUp=false;keys.ArrowDown=false;
+  const wasTap=!gesture.moved;
+  clearGesture();
+  if(wasTap&&state==='playing')fire();
  };
- stage.addEventListener('pointerup',endGesture);
- stage.addEventListener('pointercancel',e=>{if(gesture&&e.pointerId===gesture.id){gesture=null;keys.ArrowUp=false;keys.ArrowDown=false}});
- stage.addEventListener('lostpointercapture',()=>{gesture=null;keys.ArrowUp=false;keys.ArrowDown=false});
+ stage.addEventListener('pointerup',endGesture,{passive:false});
+ stage.addEventListener('pointercancel',clearGesture);
+ stage.addEventListener('lostpointercapture',clearGesture);
 
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire();if(e.code==='KeyP'&&state==='playing')state='paused';else if(e.code==='KeyP'&&state==='paused')state='playing'});
 window.addEventListener('keyup',e=>keys[e.code]=false);
