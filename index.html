@@ -159,6 +159,39 @@ $('start').addEventListener('click',reset);
 $('donate').addEventListener('click',()=>{$('donationPage').classList.add('active');$('overlay').classList.add('hidden')});
 $('back').addEventListener('click',()=>{$('donationPage').classList.remove('active');if(state==='title'||state==='over')$('overlay').classList.remove('hidden')});
 touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();if(b.setPointerCapture)b.setPointerCapture(e.pointerId);keys[k]=true;b.classList.add('active');if(k==='Space')fire()};const up=e=>{e.preventDefault();keys[k]=false;b.classList.remove('active');if(b.hasPointerCapture&&b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',()=>{keys[k]=false;b.classList.remove('active')})});
+ // Gestos diretamente na tela do jogo: arrastar move; cima acelera; baixo freia; toque dispara.
+ const stage=$('stage');
+ let gesture=null;
+ stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.donation')||state!=='playing')return;
+  e.preventDefault();stage.setPointerCapture(e.pointerId);
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!gesture||e.pointerId!==gesture.id)return;
+  e.preventDefault();
+  const dx=e.clientX-gesture.lastX,dy=e.clientY-gesture.lastY;
+  if(Math.abs(e.clientX-gesture.x)+Math.abs(e.clientY-gesture.y)>9)gesture.moved=true;
+  if(gesture.moved){
+   const rect=stage.getBoundingClientRect();
+   plane.x=Math.max(14,Math.min(W-14,plane.x+dx*(W/rect.width)));
+   if(dy<-1)keys.ArrowUp=true;
+   else if(dy>1)keys.ArrowDown=true;
+   // O gesto vertical controla a velocidade enquanto o dedo se desloca.
+   if(Math.abs(dy)>1){keys.ArrowUp=dy<0;keys.ArrowDown=dy>0}
+  }
+  gesture.lastX=e.clientX;gesture.lastY=e.clientY;
+ });
+ const endGesture=e=>{
+  if(!gesture||e.pointerId!==gesture.id)return;
+  e.preventDefault();
+  if(!gesture.moved)fire();
+  gesture=null;keys.ArrowUp=false;keys.ArrowDown=false;
+ };
+ stage.addEventListener('pointerup',endGesture);
+ stage.addEventListener('pointercancel',e=>{if(gesture&&e.pointerId===gesture.id){gesture=null;keys.ArrowUp=false;keys.ArrowDown=false}});
+ stage.addEventListener('lostpointercapture',()=>{gesture=null;keys.ArrowUp=false;keys.ArrowDown=false});
+
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')fire();if(e.code==='KeyP'&&state==='playing')state='paused';else if(e.code==='KeyP'&&state==='paused')state='playing'});
 window.addEventListener('keyup',e=>keys[e.code]=false);
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
