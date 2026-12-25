@@ -1,0 +1,19 @@
+{
+  "name": "River Raid — MR@ Systems",
+  "short_name": "River Raid",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07131d",
+  "theme_color": "#07131d",
+  "description": "Recriação independente do clássico River Raid.",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
