@@ -43,7 +43,7 @@ footer{display:none}
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=480,H=720,plane={x:240,y:565,w:49.6,h:60.8};
+const W=480,H=720,plane={x:240,y:565,w:44.64,h:54.72};
 const spriteAtlas=new Image();spriteAtlas.src='./assets/realistic-atlas.webp';
 const spriteCell={player:[0,0],heli:[1,0],jet:[2,0],patrol:[0,1],boat:[1,1],bridge:[2,1],fuel:[0,2],boom:[1,2],depot:[2,2]};
 
@@ -158,18 +158,18 @@ function drawLand(){
 function drawSprite(key,x,y,w,h,alpha=1){
  if(!spriteAtlas.complete||!spriteAtlas.naturalWidth)return false;
  const cell=spriteCell[key];if(!cell)return false;
- ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(spriteAtlas,cell[0]*48,cell[1]*60,48,60,x-w/2,y-h/2,w,h);ctx.restore();return true;
+ ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(spriteAtlas,cell[0]*48,cell[1]*60,48,60,x-w*.45,y-h*.45,w*.9,h*.9);ctx.restore();return true;
 }
 function drawPlane(){
  ctx.save();if(invuln>0&&frame%8<4)ctx.globalAlpha=.48;ctx.shadowColor='#06131d';ctx.shadowBlur=8;
- if(!drawSprite('player',plane.x,plane.y,59.2,72)){ctx.fillStyle='#dce8ed';ctx.fillRect(plane.x-12,plane.y-25,24,50)}
+ if(!drawSprite('player',plane.x,plane.y,59.2,72)){ctx.fillStyle='#dce8ed';ctx.fillRect(plane.x-10.8,plane.y-22.5,21.6,45)}
  ctx.shadowBlur=0;ctx.restore();
- const flame=8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2,grad=ctx.createLinearGradient(plane.x,plane.y+28,plane.x,plane.y+28+flame);
+ const flame=(8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2)*.9,grad=ctx.createLinearGradient(plane.x,plane.y+25.2,plane.x,plane.y+25.2+flame);
  grad.addColorStop(0,'rgba(255,245,190,.95)');grad.addColorStop(.35,'rgba(255,145,45,.9)');grad.addColorStop(1,'rgba(255,65,20,0)');
- ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-8,plane.y+28);ctx.lineTo(plane.x-3,plane.y+28+flame);ctx.lineTo(plane.x,plane.y+34);ctx.lineTo(plane.x+3,plane.y+28+flame);ctx.lineTo(plane.x+8,plane.y+28);ctx.closePath();ctx.fill();
+ ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-7.2,plane.y+25.2);ctx.lineTo(plane.x-2.7,plane.y+25.2+flame);ctx.lineTo(plane.x,plane.y+30.6);ctx.lineTo(plane.x+2.7,plane.y+25.2+flame);ctx.lineTo(plane.x+7.2,plane.y+25.2);ctx.closePath();ctx.fill();
 }
 function drawFuelDepot(x,y){
- ctx.save();ctx.translate(x,y);ctx.scale(.8,.8);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
+ ctx.save();ctx.translate(x,y);ctx.scale(.72,.72);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
  // base de concreto e estrutura metálica
  const base=ctx.createLinearGradient(-30,18,30,30);base.addColorStop(0,'#d9d7c8');base.addColorStop(.45,'#777f80');base.addColorStop(1,'#303b40');
  ctx.fillStyle=base;ctx.fillRect(-31,19,62,8);ctx.fillStyle='#1c3038';ctx.fillRect(-27,26,5,5);ctx.fillRect(22,26,5,5);
@@ -208,8 +208,8 @@ function update(dt){
   bridgeAt+=2100;
  }
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<28&&Math.abs(o.x-plane.x)<29.6&&Math.abs(o.x-plane.x)<27.2){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
-  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
+  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<25.2&&Math.abs(o.x-plane.x)<26.64&&Math.abs(o.x-plane.x)<24.48){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
+  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<17.1&&Math.abs(o.x-plane.x)<18)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20)crash();
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
