@@ -34,7 +34,7 @@ footer{display:none}
 <body>
 <div id="app">
 <header><div class="brand">RIVER RAID<small>MR@ SYSTEMS · 1982 / REIMAGINED</small></div><button class="donate" id="donate" type="button">♥ DOAR R$ 1</button><div class="stats"><div>SCORE<b id="score">00000</b></div><div>HI<b id="best">00000</b></div><div>JETS<b id="jets">3</b></div></div></header>
-<div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p>← → mover · ↑ acelerar · ↓ reduzir · ESPAÇO atirar<br>No celular, use os controles abaixo.</p><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div></div><section class="donation" id="donationPage" aria-label="Doação Pix"><div><h2>Obrigado por apoiar!</h2><p>Se você gostou do jogo, considere contribuir com R$ 1 via Pix.</p><img src="https://raw.githubusercontent.com/marceloedeiaamendola-star/Calculadora-Renda-Fixa/main/pix-doacao.png" alt="QR Code Pix para doação"><p>Abra o aplicativo do seu banco e escaneie o QR Code.</p><button id="back" type="button">VOLTAR AO JOGO</button></div></section></div>
+<div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p>TOQUE: arraste o dedo para mover o jato; toque para atirar. Deslize para cima para acelerar e para baixo para reduzir.</p><p>Ou use os botões: ◀ ▶ mover · + acelerar · − reduzir · FIRE atirar.</p><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div></div><section class="donation" id="donationPage" aria-label="Doação Pix"><div><h2>Obrigado por apoiar!</h2><p>Se você gostou do jogo, considere contribuir com R$ 1 via Pix.</p><img src="https://raw.githubusercontent.com/marceloedeiaamendola-star/Calculadora-Renda-Fixa/main/pix-doacao.png" alt="QR Code Pix para doação"><p>Abra o aplicativo do seu banco e escaneie o QR Code.</p><button id="back" type="button">VOLTAR AO JOGO</button></div></section></div>
 <div id="hud"><span class="fuelread">FUEL <b id="fuelpct">100%</b><span class="fuelbar"><i id="fuelbar"></i></span></span><span id="status">PRONTO PARA DECOLAR</span><span id="speed">VEL 1</span></div>
 <div class="controls"><div class="pad"><button class="ctrl" data-key="ArrowLeft" aria-label="Esquerda">◀</button><button class="ctrl" data-key="ArrowRight" aria-label="Direita">▶</button></div><div class="pad"><button class="ctrl" data-key="ArrowDown" aria-label="Reduzir">−</button><button class="ctrl" data-key="ArrowUp" aria-label="Acelerar">+</button></div><button class="ctrl fire" data-key="Space">FIRE</button></div>
 <footer>CAROL SHAW · ACTIVISION CLASSIC · FEITO COM RESPEITO À HISTÓRIA</footer>
@@ -86,8 +86,8 @@ function sound(kind){
  }catch(e){}
 }
 function river(y,dist=distance){
- const d=dist-y,center=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;
- const width=(330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25)*1.10;
+ const stepY=Math.floor(y/16)*16,d=dist-stepY;\n const rawCenter=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;\n const center=Math.round(rawCenter/6)*6;
+ const rawWidth=(330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25)*1.10;\n const width=Math.round(rawWidth/8)*8;
  const phase=((d%7600)+7600)%7600;let fork=0;
  if(phase>1900&&phase<3600){const edge=Math.min((phase-1900)/520,(3600-phase)/520,1);fork=Math.max(0,Math.min(1,edge))}
  return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2),center,fork};
@@ -193,11 +193,11 @@ function drawFuelDepot(x,y){
  ctx.restore();
 }
 function drawObj(o){
- const sizes={heli:[41.76,54.72],jet:[36.72,47.6],boat:[33.12,51.84],patrol:[31.68,50.4],fuel:[48.96,48.96],bridge:[Math.max(234,o.w*.9),54.72]};
+ const sizes={heli:[35.496,46.512],jet:[36.72,47.6],boat:[33.12,51.84],patrol:[31.68,50.4],fuel:[48.96,48.96],bridge:[Math.max(234,o.w*.9),54.72]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
  if(o.type==='fuel')drawFuelDepot(o.x,o.y);
  else if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
- if(o.type==='heli'){ctx.save();ctx.translate(o.x,o.y-18);ctx.rotate(frame%8<4?0:Math.PI/2);ctx.strokeStyle='#17252b';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();ctx.strokeStyle='#d7e5df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-15,-1);ctx.lineTo(15,-1);ctx.stroke();ctx.restore()}
+ if(o.type==='heli'){ctx.save();ctx.translate(o.x,o.y-14);ctx.rotate(frame%8<4?0:Math.PI/2);ctx.strokeStyle='#17252b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-15.3,0);ctx.lineTo(15.3,0);ctx.stroke();ctx.strokeStyle='#d7e5df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-12.75,-1);ctx.lineTo(12.75,-1);ctx.stroke();ctx.restore()}
  ctx.restore();
 }
 function update(dt){
@@ -206,7 +206,7 @@ function update(dt){
  distance+=speed*dt;fuel-=.0084*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio){engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);engineGain.gain.setTargetAtTime(fuel<25?.004:.018,audio.currentTime,.12)}if(fuel<=0){fuel=0;crash('fuel')}
  if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
  if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
- plane.x=Math.max(14,Math.min(W-14,plane.x));
+ plane.x=Math.max(plane.w/2+2,Math.min(W-plane.w/2-2,plane.x));
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  if(distance>=bridgeAt){
@@ -262,7 +262,7 @@ touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault()
   if(Math.abs(dx)+Math.abs(dy)>10)gesture.moved=true;
   if(gesture.moved){
    const rect=stage.getBoundingClientRect();
-   plane.x=Math.max(14,Math.min(W-14,gesture.planeX+dx*(W/rect.width)));
+   plane.x=Math.max(plane.w/2+2,Math.min(W-plane.w/2-2,gesture.planeX+dx*(W/rect.width)));
    keys.ArrowUp=dy < -22;
    keys.ArrowDown=dy > 22;
   }
@@ -283,7 +283,7 @@ touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault()
   if(state!=='playing'||!e.changedTouches.length)return;
   e.preventDefault();
   const t=e.changedTouches[0],r=stage.getBoundingClientRect();
-  nativeTouch={id:t.identifier,x:t.clientX,y:t.clientY,moved:false,rect:r};
+  nativeTouch={id:t.identifier,x:t.clientX,y:t.clientY,planeX:plane.x,moved:false,rect:r};
  },{passive:false});
  stage.addEventListener('touchmove',e=>{
   if(!nativeTouch)return;
@@ -293,7 +293,7 @@ touchButtons.forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault()
   const dx=t.clientX-nativeTouch.x,dy=t.clientY-nativeTouch.y;
   if(Math.abs(dx)+Math.abs(dy)>10)nativeTouch.moved=true;
   if(nativeTouch.moved){
-   plane.x=Math.max(14,Math.min(W-14,(t.clientX-nativeTouch.rect.left)*W/nativeTouch.rect.width));
+   plane.x=Math.max(plane.w/2+2,Math.min(W-plane.w/2-2,nativeTouch.planeX+dx*(W/nativeTouch.rect.width)));
    keys.ArrowUp=dy < -22;keys.ArrowDown=dy > 22;
   }
  },{passive:false});
