@@ -215,9 +215,9 @@ function update(dt){
  }
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
   if(o.type!=='bridge'){const channel=riverChannel(river(o.y),o.lane??(o.x<river(o.y).center?-1:1),o.type==='fuel'?25:23);o.x=Math.max(channel.min,Math.min(channel.max,o.x));}
-  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<25.2&&Math.abs(o.x-plane.x)<26.64&&Math.abs(o.x-plane.x)<24.48){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
-  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<17.1&&Math.abs(o.x-plane.x)<18)crash();
-  if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20)crash();
+  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<25.2&&Math.abs(o.x-plane.x)<22.64&&Math.abs(o.x-plane.x)<20.8){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
+  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<14.54&&Math.abs(o.x-plane.x)<15.3)crash();
+  if(o.type==='bridge'&&Math.abs(o.y-plane.y)<18)crash();
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
  for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?27.2:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?27.2:20)){s.dead=true;o.hp--;if(o.hp<=0){
