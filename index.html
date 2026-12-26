@@ -50,7 +50,7 @@ const spriteCell={player:[0,0],heli:[1,0],jet:[2,0],patrol:[0,1],boat:[1,1],brid
 
 const $=id=>document.getElementById(id);
 const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
-let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,spawnCount=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false,refuelSoundWait=0,refuelActive=false;
+let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=4,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,spawnCount=0,bridgeAt=2100,bridgePassed=0,sector=1,checkpointDistance=0,nextExtra=10000,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false,refuelSoundWait=0,refuelActive=false;
 $('best').textContent=String(best).padStart(5,'0');
 function sound(kind){
  if(muted)return;
@@ -79,18 +79,23 @@ function startEngine(){
 }
 function reset(){
  startEngine();
- score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;spawnCount=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
+ score=0;jets=4;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;spawnCount=0;bridgeAt=2100;bridgePassed=0;sector=1;checkpointDistance=0;nextExtra=10000;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
 }
 function updateHud(){
  $('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('jets').textContent=jets;$('fuelbar').style.width=fuel+'%';$('fuelbar').style.background=fuel<25?'#ff625e':fuel<50?'#f2c34e':'#73e28a';$('fuelpct').textContent=Math.ceil(fuel)+'%';$('speed').textContent='VEL '+Math.round(speed*2);
  $('status').textContent=refuelActive?'⛽ REABASTECENDO':fuel<25?'⚠ COMBUSTÍVEL BAIXO': 'MISSÃO EM ANDAMENTO';
 }
-function addScore(n){score+=n;if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}}
+function addScore(n){
+ score+=n;
+ while(score>=nextExtra&&jets<10){jets++;nextExtra+=10000;sound('full')}
+ if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}
+ updateHud();
+}
 function spawnObject(){
  const y=-35,riverNow=river(y),typeRoll=Math.random();spawnCount++;
- // Um depósito garantido a cada quatro objetos, sempre dentro do canal navegável.
- let type=spawnCount%4===0?'fuel':typeRoll<.27?'boat':typeRoll<.42?'patrol':typeRoll<.63?'heli':typeRoll<.83?'jet':'bridge';
- if(type==='bridge'){objects.push({type,x:(riverNow.l+riverNow.r)/2,y,w:riverNow.r-riverNow.l,h:18,hp:1});return}
+ // Depósitos progressivamente mais raros nos setores avançados.
+ const fuelEvery=Math.min(8,3+sector);
+ const type=spawnCount%fuelEvery===0?'fuel':typeRoll<.34?'boat':typeRoll<.50?'patrol':typeRoll<.76?'heli':'jet';
  let x;
  if(type==='fuel'){
   x=Math.max(riverNow.l+48,Math.min(riverNow.r-48,plane.x));
@@ -109,7 +114,11 @@ function explode(x,y,color='#ffbd55'){
 function crash(){
  if(invuln>0)return;
  explode(plane.x,plane.y,'#ff765e');sound('hit');jets--;updateHud();
- if(jets<=0){state='over';showEnd()}else{plane.x=240;fuel=Math.max(fuel,35);invuln=130;objects=objects.filter(o=>o.y<plane.y-50)}
+ if(jets<=0){state='over';showEnd()}
+ else{
+  plane.x=240;distance=checkpointDistance;bridgeAt=checkpointDistance+2100;
+  objects=[];shots=[];fuel=100;invuln=130;
+ }
 }
 function showEnd(){
  $('overlay').classList.remove('hidden');
@@ -176,13 +185,21 @@ function update(dt){
  plane.x=Math.max(14,Math.min(W-14,plane.x));
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
+ if(distance>=bridgeAt){
+  const br=river(-35);objects.push({type:'bridge',x:(br.l+br.r)/2,y:-35,w:br.r-br.l,h:18,hp:1,sector});
+  bridgeAt+=2100;
+ }
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
   if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<28&&Math.abs(o.x-plane.x)<29.6&&Math.abs(o.x-plane.x)<27.2){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
-  if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
+  if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20)crash();
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
- for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?27.2:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?27.2:20)){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='fuel'?80:o.type==='heli'?150:o.type==='jet'?100:o.type==='boat'?30:60);explode(o.x,o.y);o.dead=true}}}}
+ for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?27.2:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?27.2:20)){s.dead=true;o.hp--;if(o.hp<=0){
+  addScore(o.type==='bridge'?500:o.type==='fuel'?80:o.type==='heli'?60:o.type==='jet'?100:o.type==='boat'?30:60);
+  if(o.type==='bridge'){sector++;checkpointDistance=distance;bridgeAt=checkpointDistance+2100;bridgePassed++}
+  explode(o.x,o.y);o.dead=true;
+ }}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
  const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+7))crash();
@@ -195,7 +212,7 @@ function render(){
  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.sprite?22:35));if(p.sprite){const z=78*(p.life/22);drawSprite('boom',p.x,p.y,z,z,Math.max(0,p.life/22));continue}ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,3*p.life/35),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
  drawPlane();
  // HUD superior reforçado: combustível permanece visível dentro da área de jogo.
- ctx.fillStyle='rgba(4,17,25,.94)';ctx.fillRect(0,0,W,62);ctx.fillStyle='#d4f0df';ctx.font='bold 13px monospace';ctx.fillText('RIVER RAID',12,20);ctx.fillStyle='#f6db72';ctx.textAlign='right';ctx.fillText('SECTOR '+(1+Math.floor(distance/2100)),468,20);ctx.textAlign='left';
+ ctx.fillStyle='rgba(4,17,25,.94)';ctx.fillRect(0,0,W,62);ctx.fillStyle='#d4f0df';ctx.font='bold 13px monospace';ctx.fillText('RIVER RAID',12,20);ctx.fillStyle='#f6db72';ctx.textAlign='right';ctx.fillText('SECTOR '+sector,468,20);ctx.textAlign='left';
  ctx.fillStyle='#bce5e8';ctx.font='bold 11px monospace';ctx.fillText('FUEL',12,47);ctx.fillStyle='#253e45';ctx.fillRect(58,35,260,16);ctx.fillStyle=fuel<25?'#ff514d':fuel<50?'#efbd4c':'#6ee69a';ctx.fillRect(60,37,256*Math.max(0,fuel)/100,12);ctx.strokeStyle='#a6d2d6';ctx.lineWidth=1;ctx.strokeRect(58,35,260,16);ctx.fillStyle=fuel<25?'#ff706a':'#f4fff4';ctx.font='bold 14px monospace';ctx.fillText(Math.ceil(fuel)+'%',330,48);if(fuel<25){ctx.fillStyle='#ff625e';ctx.fillText('LOW',392,48)}
 }
 function loop(t){const dt=Math.min(2.2,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
