@@ -137,9 +137,9 @@ function drawPlane(){
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-8,plane.y+28);ctx.lineTo(plane.x-3,plane.y+28+flame);ctx.lineTo(plane.x,plane.y+34);ctx.lineTo(plane.x+3,plane.y+28+flame);ctx.lineTo(plane.x+8,plane.y+28);ctx.closePath();ctx.fill();
 }
 function drawObj(o){
- const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[33.6,35.2],bridge:[Math.max(260,o.w),60.8]};
+ const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[64,62],bridge:[Math.max(260,o.w),60.8]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
- if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
+ if(!drawSprite(o.type==='fuel'?'depot':o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
  ctx.restore();
 }
 function update(dt){
@@ -152,7 +152,7 @@ function update(dt){
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&!o.collected&&Math.abs(o.y-plane.y)<24&&Math.abs(o.x-plane.x)<27){const before=fuel;fuel=Math.min(100,fuel+5);o.collected=true;refuelActive=true;if(fuel>before)sound('refuel');if(fuel>=100&&before<100)sound('full')}
+  if(o.type==='fuel'&&!o.collected&&Math.abs(o.y-plane.y)<35&&Math.abs(o.x-plane.x)<37){const before=fuel;fuel=Math.min(100,fuel+5);o.collected=true;refuelActive=true;if(fuel>before)sound('refuel');if(fuel>=100&&before<100)sound('full')}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
  }
@@ -165,7 +165,6 @@ function update(dt){
 }
 function render(){
  ctx.clearRect(0,0,W,H);drawLand();
- const bank=river(112);if(spriteAtlas.complete&&spriteAtlas.naturalWidth){drawSprite('depot',Math.max(25,bank.l-28),112,62,58)}
  for(const o of objects)drawObj(o);
  ctx.fillStyle='#ffe58b';for(const s of shots)ctx.fillRect(s.x-2,s.y-9,4,13);
  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.sprite?22:35));if(p.sprite){const z=78*(p.life/22);drawSprite('boom',p.x,p.y,z,z,Math.max(0,p.life/22));continue}ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,3*p.life/35),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
