@@ -43,7 +43,7 @@ footer{display:none}
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=480,H=720,plane={x:240,y:565,w:62,h:76};
+const W=480,H=720,plane={x:240,y:565,w:49.6,h:60.8};
 const playerSprite=new Image();playerSprite.src='./assets/f18-player.png';
 
 // Ilustrações SVG detalhadas geradas localmente: não dependem de downloads externos.
@@ -83,7 +83,7 @@ function sound(kind){
 }
 function river(y,dist=distance){
  const d=dist-y,center=240+Math.sin(d*.00125)*74+Math.sin(d*.00039+1.4)*46;
- const width=330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25;
+ const width=(330+Math.sin(d*.00083+2)*45+Math.sin(d*.00029)*25)*1.10;
  const phase=((d%7600)+7600)%7600;let fork=0;
  if(phase>1900&&phase<3600){const edge=Math.min((phase-1900)/520,(3600-phase)/520,1);fork=Math.max(0,Math.min(1,edge))}
  return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2),center,fork};
@@ -142,7 +142,7 @@ function drawPlane(){
  if(playerSprite.complete&&playerSprite.naturalWidth){
   // Fotografia superior do F/A-18 fornecida como referência, com fundo removido.
   ctx.shadowColor='#071b2a';ctx.shadowBlur=8;
-  ctx.drawImage(playerSprite,-37,-45,74,90);
+  ctx.drawImage(playerSprite,-29.6,-36,59.2,72);
   ctx.shadowBlur=0;
   // Pós-combustores discretos, animados conforme a velocidade.
   const flame=8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2;
@@ -159,7 +159,7 @@ function drawObj(o){
  ctx.save();ctx.translate(o.x,o.y);
  const im=art[o.type==='heli'?'heli':o.type==='jet'?'jet':o.type==='boat'?'boat':o.type==='patrol'?'patrol':o.type==='fuel'?'fuel':o.type==='bridge'?'bridge':''];
  if(im&&im.complete&&im.naturalWidth){
-  const sizes={heli:[58,76],jet:[54,70],boat:[46,72],patrol:[44,70],fuel:[42,44],bridge:[Math.max(260,o.w),76]};
+  const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[33.6,35.2],bridge:[Math.max(260,o.w),60.8]};
   const z=sizes[o.type]||[48,48];ctx.shadowColor='#020a10';ctx.shadowBlur=9;ctx.drawImage(im,-z[0]/2,-z[1]/2,z[0],z[1]);ctx.shadowBlur=0;
  }else{
   // Fallback de carregamento, mantendo os alvos visíveis.
@@ -177,8 +177,8 @@ function update(dt){
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&!o.collected&&Math.abs(o.y-plane.y)<30&&Math.abs(o.x-plane.x)<34){const before=fuel;fuel=Math.min(100,fuel+5);o.collected=true;refuelActive=true;if(fuel>before)sound('refuel');if(fuel>=100&&before<100)sound('full')}
-  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<24&&Math.abs(o.x-plane.x)<25)crash();
+  if(o.type==='fuel'&&!o.collected&&Math.abs(o.y-plane.y)<24&&Math.abs(o.x-plane.x)<27){const before=fuel;fuel=Math.min(100,fuel+5);o.collected=true;refuelActive=true;if(fuel>before)sound('refuel');if(fuel>=100&&before<100)sound('full')}
+  if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
