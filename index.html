@@ -50,7 +50,7 @@ const spriteCell={player:[0,0],heli:[1,0],jet:[2,0],patrol:[0,1],boat:[1,1],brid
 
 const $=id=>document.getElementById(id);
 const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
-let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false,refuelSoundWait=0,refuelActive=false;
+let state='title',score=0,best=+(localStorage.getItem('riverRaidBest')||0),jets=3,fuel=100,speed=2.3,distance=0,objects=[],shots=[],particles=[],spawn=0,spawnCount=0,bridgeAt=2100,bridgePassed=0,last=0,shotWait=0,invuln=0,frame=0,audio=null,engineOsc=null,engineGain=null,muted=false,refuelSoundWait=0,refuelActive=false;
 $('best').textContent=String(best).padStart(5,'0');
 function sound(kind){
  if(muted)return;
@@ -79,7 +79,7 @@ function startEngine(){
 }
 function reset(){
  startEngine();
- score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
+ score=0;jets=3;fuel=100;speed=2.3;distance=0;objects=[];shots=[];particles=[];spawn=0;spawnCount=0;bridgeAt=2100;bridgePassed=0;plane.x=240;invuln=100;state='playing';$('overlay').classList.add('hidden');updateHud();
 }
 function updateHud(){
  $('score').textContent=String(score).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');$('jets').textContent=jets;$('fuelbar').style.width=fuel+'%';$('fuelbar').style.background=fuel<25?'#ff625e':fuel<50?'#f2c34e':'#73e28a';$('fuelpct').textContent=Math.ceil(fuel)+'%';$('speed').textContent='VEL '+Math.round(speed*2);
@@ -87,11 +87,16 @@ function updateHud(){
 }
 function addScore(n){score+=n;if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}}
 function spawnObject(){
- const y=-35,riverNow=river(y),typeRoll=Math.random();
- let type=typeRoll<.24?'boat':typeRoll<.37?'patrol':typeRoll<.57?'heli':typeRoll<.73?'jet':typeRoll<.88?'fuel':'bridge';
+ const y=-35,riverNow=river(y),typeRoll=Math.random();spawnCount++;
+ // Um depósito garantido a cada quatro objetos, sempre dentro do canal navegável.
+ let type=spawnCount%4===0?'fuel':typeRoll<.27?'boat':typeRoll<.42?'patrol':typeRoll<.63?'heli':typeRoll<.83?'jet':'bridge';
  if(type==='bridge'){objects.push({type,x:(riverNow.l+riverNow.r)/2,y,w:riverNow.r-riverNow.l,h:18,hp:1});return}
- const x=riverNow.l+35+Math.random()*Math.max(40,riverNow.r-riverNow.l-70);
- objects.push({type,x,y,w:type==='fuel'?32:28,h:type==='fuel'?30:27,phase:Math.random()*7,hp:1});
+ let x;
+ if(type==='fuel'){
+  x=Math.max(riverNow.l+48,Math.min(riverNow.r-48,plane.x));
+  if(riverNow.fork>.62&&Math.abs(x-riverNow.center)<72)x=Math.max(riverNow.l+48,Math.min(riverNow.r-48,riverNow.center+(plane.x<riverNow.center?92:-92)));
+ }else{x=riverNow.l+35+Math.random()*Math.max(40,riverNow.r-riverNow.l-70)}
+ objects.push({type,x,y,w:type==='fuel'?64:28,h:type==='fuel'?62:27,phase:Math.random()*7,hp:1});
 }
 function fire(){
  if(shotWait>0||state!=='playing')return;shots.push({x:plane.x,y:plane.y-24});shotWait=13;sound('shot');
@@ -136,10 +141,30 @@ function drawPlane(){
  grad.addColorStop(0,'rgba(255,245,190,.95)');grad.addColorStop(.35,'rgba(255,145,45,.9)');grad.addColorStop(1,'rgba(255,65,20,0)');
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-8,plane.y+28);ctx.lineTo(plane.x-3,plane.y+28+flame);ctx.lineTo(plane.x,plane.y+34);ctx.lineTo(plane.x+3,plane.y+28+flame);ctx.lineTo(plane.x+8,plane.y+28);ctx.closePath();ctx.fill();
 }
+function drawFuelDepot(x,y){
+ ctx.save();ctx.translate(x,y);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
+ // base de concreto e estrutura metálica
+ const base=ctx.createLinearGradient(-30,18,30,30);base.addColorStop(0,'#d9d7c8');base.addColorStop(.45,'#777f80');base.addColorStop(1,'#303b40');
+ ctx.fillStyle=base;ctx.fillRect(-31,19,62,8);ctx.fillStyle='#1c3038';ctx.fillRect(-27,26,5,5);ctx.fillRect(22,26,5,5);
+ for(const x0 of [-15,15]){
+  ctx.fillStyle='#59666b';ctx.fillRect(x0-2,9,4,13);
+  const tank=ctx.createLinearGradient(x0-10,0,x0+10,0);tank.addColorStop(0,'#52616b');tank.addColorStop(.18,'#f4f5ed');tank.addColorStop(.48,'#aab8bd');tank.addColorStop(.78,'#eef1e9');tank.addColorStop(1,'#394a54');
+  ctx.fillStyle=tank;ctx.beginPath();ctx.roundRect(x0-11,-18,22,31,8);ctx.fill();
+  ctx.fillStyle='#c92e27';ctx.fillRect(x0-10,-7,20,6);
+  ctx.strokeStyle='#f4f2df';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#d9e4e5';ctx.beginPath();ctx.ellipse(x0, -17,9,3,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#34444b';ctx.fillRect(x0-3,-22,6,4);
+  ctx.fillStyle='#fff';ctx.fillRect(x0-6,-13,2,3);
+ }
+ // placa amarela de abastecimento
+ ctx.fillStyle='#e5b83e';ctx.fillRect(-29,-30,58,10);ctx.fillStyle='#4c2420';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('FUEL',0,-22);
+ ctx.restore();
+}
 function drawObj(o){
- const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[64,62],bridge:[Math.max(260,o.w),60.8]};
+ const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[68,68],bridge:[Math.max(260,o.w),60.8]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
- if(!drawSprite(o.type==='fuel'?'depot':o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
+ if(o.type==='fuel')drawFuelDepot(o.x,o.y);
+ else if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
  ctx.restore();
 }
 function update(dt){
