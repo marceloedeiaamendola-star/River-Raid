@@ -92,6 +92,12 @@ function river(y,dist=distance){
  if(phase>1900&&phase<3600){const edge=Math.min((phase-1900)/520,(3600-phase)/520,1);fork=Math.max(0,Math.min(1,edge))}
  return {l:Math.max(8,center-width/2),r:Math.min(W-8,center+width/2),center,fork};
 }
+function riverChannel(r,lane=1,margin=24){
+ const bankMargin=margin;
+ if(r.fork<=.04)return {min:r.l+bankMargin,max:r.r-bankMargin};
+ const islandHalf=(12+56*r.fork)/2+bankMargin;
+ return lane<0?{min:r.l+bankMargin,max:Math.max(r.l+bankMargin,r.center-islandHalf)}:{min:Math.min(r.r-bankMargin,r.center+islandHalf),max:r.r-bankMargin};
+}
 function startEngine(){
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(engineOsc)return;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;engineOsc=audio.createOscillator();engineGain=audio.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=76;engineGain.gain.value=.018;engineOsc.connect(filter);filter.connect(engineGain);engineGain.connect(audio.destination);engineOsc.start()}catch(e){}
 }
@@ -114,12 +120,11 @@ function spawnObject(){
  // Depósitos progressivamente mais raros nos setores avançados.
  const fuelEvery=Math.min(8,3+sector);
  const type=spawnCount%fuelEvery===0?'fuel':typeRoll<.34?'boat':typeRoll<.50?'patrol':typeRoll<.76?'heli':'jet';
- let x;
- if(type==='fuel'){
-  x=Math.max(riverNow.l+48,Math.min(riverNow.r-48,plane.x));
-  if(riverNow.fork>.62&&Math.abs(x-riverNow.center)<72)x=Math.max(riverNow.l+48,Math.min(riverNow.r-48,riverNow.center+(plane.x<riverNow.center?92:-92)));
- }else{x=riverNow.l+35+Math.random()*Math.max(40,riverNow.r-riverNow.l-70)}
- objects.push({type,x,y,w:type==='fuel'?64:28,h:type==='fuel'?62:27,phase:Math.random()*7,hp:1});
+ let lane=type==='fuel'?(plane.x<riverNow.center?-1:1):(Math.random()<.5?-1:1);
+ let bounds=riverChannel(riverNow,lane,type==='fuel'?25:23);
+ let x=type==='fuel'?Math.max(bounds.min,Math.min(bounds.max,plane.x)):bounds.min+Math.random()*Math.max(1,bounds.max-bounds.min);
+ if(riverNow.fork<=.04){lane=x<riverNow.center?-1:1}
+ objects.push({type,x,y,w:type==='fuel'?64:28,h:type==='fuel'?62:27,phase:Math.random()*7,hp:1,lane});
 }
 function fire(){
  if(shotWait>0||state!=='playing')return;shots.push({x:plane.x,y:plane.y-24});shotWait=13;sound('shot');
@@ -148,7 +153,7 @@ function drawLand(){
  for(let y=0;y<H;y+=14){const r=river(y);ctx.fillStyle='#164c3a';ctx.fillRect(0,y,Math.max(0,r.l),14);ctx.fillRect(r.r,y,Math.max(0,W-r.r),14);
   for(let x=8;x<r.l;x+=23){const h=(x*17+y*7)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}for(let x=r.r+8;x<W;x+=23){const h=(x*11+y*5)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}
  }
- for(let y=0;y<H;y+=8){const r=river(y),water=ctx.createLinearGradient(r.l,y,r.r,y+8);water.addColorStop(0,'#0b5277');water.addColorStop(.25,'#0874a0');water.addColorStop(.55,'#1689b2');water.addColorStop(1,'#07516f');ctx.fillStyle=water;ctx.fillRect(r.l,y,r.r-r.l,8);
+ for(let y=0;y<H;y+=8){const r=river(y),water=ctx.createLinearGradient(r.l,y,r.r,y+8);water.addColorStop(0,'#0067b5');water.addColorStop(.22,'#0087d4');water.addColorStop(.52,'#159ee8');water.addColorStop(.82,'#0784d2');water.addColorStop(1,'#005fae');ctx.fillStyle=water;ctx.fillRect(r.l,y,r.r-r.l,8);
   if(r.fork>.04){const iw=12+56*r.fork;ctx.fillStyle='#205d43';ctx.fillRect(r.center-iw/2,y,iw,8);ctx.fillStyle='#2c7650';ctx.fillRect(r.center-iw/2+3,y+1,iw-6,2)}
   ctx.fillStyle='#7ed8e5';for(let k=0;k<4;k++){const x=r.l+((y*13+k*79+Math.floor(distance*.7))%(Math.max(1,r.r-r.l)));if(r.fork<.2||Math.abs(x-r.center)>35*r.fork)ctx.fillRect(x,y+2+(k%2)*3,7+(k%3)*4,1)}
  }
@@ -208,6 +213,7 @@ function update(dt){
   bridgeAt+=2100;
  }
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
+  if(o.type!=='bridge'){const channel=riverChannel(river(o.y),o.lane??(o.x<river(o.y).center?-1:1),o.type==='fuel'?25:23);o.x=Math.max(channel.min,Math.min(channel.max,o.x));}
   if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<25.2&&Math.abs(o.x-plane.x)<26.64&&Math.abs(o.x-plane.x)<24.48){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<17.1&&Math.abs(o.x-plane.x)<18)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20)crash();
@@ -220,7 +226,7 @@ function update(dt){
  }}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
- const r=river(plane.y),halfHitbox=plane.w/2;if(plane.x-halfHitbox<=r.l+2||plane.x+halfHitbox>=r.r-2||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+halfHitbox))crash();
+ const r=river(plane.y),halfHitbox=plane.w/2,islandHalf=(12+56*r.fork)/2;if(plane.x-halfHitbox<=r.l+2||plane.x+halfHitbox>=r.r-2||(r.fork>.04&&Math.abs(plane.x-r.center)<islandHalf+halfHitbox))crash();
  updateHud();
 }
 function render(){
