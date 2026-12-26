@@ -1,4 +1,4 @@
-const CACHE='river-raid-v1.1.13';
+const CACHE='river-raid-v1.1.14';
 const ASSETS=['./','./index.html','./assets/realistic-atlas.webp','./manifest.webmanifest','./icons/icon.svg','./apple-touch-icon.png','./assets/f18-player.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
