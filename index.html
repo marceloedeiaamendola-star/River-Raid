@@ -177,12 +177,12 @@ function update(dt){
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&!o.collected&&Math.abs(o.y-plane.y)<35&&Math.abs(o.x-plane.x)<37){const before=fuel;fuel=Math.min(100,fuel+5);o.collected=true;refuelActive=true;if(fuel>before)sound('refuel');if(fuel>=100&&before<100)sound('full')}
+  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<35&&Math.abs(o.x-plane.x)<37&&Math.abs(o.x-plane.x)<34){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
- for(const s of shots){s.y-=9*dt;for(const o of objects){if(o.type!=='fuel'&&Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:20)&&Math.abs(s.y-o.y)<20){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='heli'?150:o.type==='jet'?100:60);explode(o.x,o.y);o.dead=true}}}}
+ for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?34:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?34:20)){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='fuel'?80:o.type==='heli'?150:o.type==='jet'?100:o.type==='boat'?30:60);explode(o.x,o.y);o.dead=true}}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
  const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+7))crash();
