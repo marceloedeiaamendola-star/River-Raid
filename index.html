@@ -13,7 +13,7 @@
 :root{color-scheme:dark;--bg:#07131d;--panel:#102534;--cyan:#55e6e0;--gold:#ffd45a;--red:#ff625e}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#efffff;touch-action:none}
 body{display:flex;align-items:stretch;justify-content:center;height:100dvh;background:radial-gradient(ellipse at 50% 25%,#173748 0,#07131d 70%)}
-#app{width:min(100vw,540px);height:100%;min-height:0;max-height:100%;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),6px) 10px calc(max(env(safe-area-inset-bottom),6px) + 136px);gap:5px}
+#app{width:min(100vw,540px);height:100%;min-height:0;max-height:100%;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),6px) 10px calc(max(env(safe-area-inset-bottom),6px) + 74px);gap:5px}
 header{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:2px 4px}
 .brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:clamp(14px,4vw,20px)}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#82b9c2;margin-top:2px}
 .stats{display:flex;gap:12px;text-align:right;font-size:10px;color:#9cc8d0}.stats b{display:block;color:#fff;font-size:15px;margin-top:2px}
@@ -24,12 +24,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:auto}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 .donate{background:#1676c5;border:1px solid #72b9ed;color:white;border-radius:5px;padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:.5px}.donation{display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:300;background:#06131bf5;align-items:center;justify-content:center;text-align:center;padding:max(env(safe-area-inset-top),18px) 20px max(env(safe-area-inset-bottom),18px);overflow-y:auto;touch-action:pan-y}.donation.active{display:flex;pointer-events:auto}.donation>div{width:min(100%,390px);max-height:100%;overflow-y:auto;overscroll-behavior:contain}.donation h2{color:var(--gold);font-size:22px}.donation p{font-size:12px;line-height:1.6;color:#c4e5e9}.donation canvas{width:min(68vw,280px);height:auto;aspect-ratio:1;background:#fff;padding:8px;border-radius:8px;display:block;margin:12px auto;image-rendering:pixelated}.donation button{background:#1676c5;border:1px solid #72b9ed;color:#fff;padding:12px 18px;border-radius:5px;font-weight:900}.primary{background:linear-gradient(#ffe47c,#ffb62f);border:2px solid #fff0a4;color:#17232a;font-weight:900;letter-spacing:2px;padding:13px 25px;border-radius:5px;box-shadow:0 4px #8a4a1a;margin:10px 0}
 
-.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 124px;min-height:124px;flex-shrink:0;align-items:stretch;gap:8px;height:124px;padding:8px;position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),6px);transform:translateX(-50%);z-index:100;width:min(calc(100vw - 20px),520px);background:linear-gradient(180deg,#183b4b,#0b202b);border:2px solid #76b9c7;border-radius:14px;box-shadow:0 0 0 2px #06131d,0 0 18px #48c7e455}
-.ctrl{width:100%;height:98px;min-width:0;border:2px solid #8bc5d0;border-radius:12px;background:linear-gradient(180deg,#397184,#1a4354);color:#fff;font-size:clamp(30px,8vw,42px);font-weight:900;box-shadow:0 4px 0 #06131d,inset 0 1px 0 #ffffff55;user-select:none;touch-action:manipulation;text-shadow:0 1px 3px #001923}.ctrl:active,.ctrl.active{background:linear-gradient(#62a9b9,#286276);transform:translateY(2px);box-shadow:0 2px 0 #06131d}
-.fire{width:100%;height:98px;border:2px solid #ffb18b;background:linear-gradient(180deg,#d76b50,#873c36);color:#fff;font-size:clamp(15px,4vw,22px);font-weight:900;letter-spacing:1px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 62px;min-height:62px;flex-shrink:0;align-items:stretch;gap:5px;height:62px;padding:4px;position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),6px);transform:translateX(-50%);z-index:100;width:min(calc(100vw - 20px),520px);background:linear-gradient(180deg,#183b4b,#0b202b);border:2px solid #76b9c7;border-radius:11px;box-shadow:0 0 0 2px #06131d,0 0 18px #48c7e455}
+.ctrl{width:100%;height:48px;min-width:0;border:2px solid #8bc5d0;border-radius:8px;background:linear-gradient(180deg,#397184,#1a4354);color:#fff;font-size:clamp(24px,6vw,32px);font-weight:900;box-shadow:0 3px 0 #06131d,inset 0 1px 0 #ffffff55;user-select:none;touch-action:manipulation;text-shadow:0 1px 3px #001923}.ctrl:active,.ctrl.active{background:linear-gradient(#62a9b9,#286276);transform:translateY(1px);box-shadow:0 2px 0 #06131d}
+.fire{width:100%;height:48px;border:2px solid #ffb18b;background:linear-gradient(180deg,#d76b50,#873c36);color:#fff;font-size:clamp(12px,3.5vw,18px);font-weight:900;letter-spacing:1px}
 .global-record{margin:8px auto;padding:8px 14px;border:2px solid #ffd45a;background:#07131d;color:#efffff;box-shadow:0 0 12px #35c9d355;max-width:290px}.global-record .record-title{color:#ffd45a;font-weight:900;font-size:12px;letter-spacing:1px}.global-record .record-line{font-size:20px;font-weight:900;margin-top:3px}.global-record .record-player{color:#ffd45a;font-size:.75em;margin-left:8px}.record-status{font-size:10px!important;margin:3px 0 0!important;color:#9cc8d0!important}.record-modal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#06131bf2;padding:16px}.record-modal.hidden{display:none!important}.record-dialog{width:min(92%,420px);padding:22px;background:#102534;border:2px solid #ffd45a;border-radius:10px;box-shadow:0 0 22px #000b;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.record-dialog h2{margin:0;color:#ffd45a;font-size:clamp(17px,4vw,23px)}.record-dialog p{margin:0;color:#c4e5e9;font-size:12px}.record-dialog input{width:100%;height:52px;padding:10px 12px;border:2px solid #76b9c7;border-radius:5px;background:#fff;color:#17232a;font:700 20px ui-monospace,monospace;touch-action:auto}.record-dialog button{background:linear-gradient(#ffe47c,#ffb62f);border:2px solid #fff0a4;color:#17232a;font-weight:900;padding:12px 18px;border-radius:5px}.record-dialog .record-error{color:#ff7772;min-height:1em;font-weight:900}
 footer{display:none}
-@media(min-width:700px){#app{height:100%;min-height:0;width:min(58dvh,540px)}.controls{flex-basis:124px;height:124px;min-height:124px}.ctrl{height:98px}}
+@media(min-width:700px){#app{height:100%;min-height:0;width:min(58dvh,540px)}.controls{flex-basis:62px;height:62px;min-height:62px}.ctrl{height:48px}}
 </style>
 </head>
 <body>
@@ -418,7 +418,9 @@ touchButtons.forEach(b=>{
  const endGesture=e=>{
   if(!gesture||e.pointerId!==gesture.id)return;
   e.preventDefault();
+  const wasTap=!gesture.moved;
   clearGesture();
+  if(wasTap&&state==='playing')fire();
  };
  stage.addEventListener('pointerup',endGesture,{passive:false});
  stage.addEventListener('pointercancel',clearGesture);
@@ -449,7 +451,8 @@ touchButtons.forEach(b=>{
   if(!nativeTouch)return;
   const t=[...e.changedTouches].find(v=>v.identifier===nativeTouch.id);
   if(!t)return;
-  e.preventDefault();nativeTouch=null;keys.ArrowUp=false;keys.ArrowDown=false;
+  e.preventDefault();const wasTap=!nativeTouch.moved;nativeTouch=null;keys.ArrowUp=false;keys.ArrowDown=false;
+  if(wasTap&&state==='playing')fire();
  };
  stage.addEventListener('touchend',finishNativeTouch,{passive:false});
  stage.addEventListener('touchcancel',()=>{nativeTouch=null;keys.ArrowUp=false;keys.ArrowDown=false});
