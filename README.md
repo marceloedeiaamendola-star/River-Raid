@@ -13,6 +13,13 @@ Abra [index.html](./index.html) em um navegador moderno. O jogo não usa bibliot
 - **P**: pausar/retomar.
 - Celular: use os botões táteis na parte inferior.
 
+## Regras e recursos da versão 1.1
+- Quatro aviões no total no início (um ativo e três reservas); avião extra a cada 10.000 pontos, até dez aviões totais.
+- Pontuação clássica: navio-tanque 30, helicóptero 60, depósito FUEL 80, jato 100 e ponte 500 pontos.
+- Depósitos ficam progressivamente mais raros a cada setor.
+- Pontes aparecem ao fim de cada setor; destruir a ponte concede 500 pontos e estabelece o próximo checkpoint.
+- Colisões preservam o combustível restante; esgotar o combustível consome um avião e inicia o próximo com tanque cheio.
+
 ## Recursos da versão 1.0
 - Rio com percurso variável, margens e canais estreitos.
 - Avião do jogador, barcos, helicópteros, jatos, depósitos de combustível e pontes.
