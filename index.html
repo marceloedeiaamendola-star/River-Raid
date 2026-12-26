@@ -140,9 +140,11 @@ function explode(x,y,color='#ffbd55'){
 function crash(reason='collision'){
  if(invuln>0)return;
  explode(plane.x,plane.y,'#ff765e');sound('hit');jets--;updateHud();
+ // Toda nova aeronave reaparece alinhada ao centro horizontal da tela.
+ plane.x=W/2;
  if(jets<=0){state='over';showEnd()}
  else{
-  plane.x=240;distance=checkpointDistance;bridgeAt=checkpointDistance+2100;
+  distance=checkpointDistance;bridgeAt=checkpointDistance+2100;
   objects=[];shots=[];if(reason==='fuel')fuel=100;invuln=130;
  }
 }
