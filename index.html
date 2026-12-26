@@ -220,7 +220,7 @@ function update(dt){
  }}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
- const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+7))crash();
+ const r=river(plane.y),halfHitbox=plane.w/2;if(plane.x-halfHitbox<=r.l+2||plane.x+halfHitbox>=r.r-2||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+halfHitbox))crash();
  updateHud();
 }
 function render(){
