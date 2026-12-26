@@ -142,7 +142,7 @@ function drawPlane(){
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-8,plane.y+28);ctx.lineTo(plane.x-3,plane.y+28+flame);ctx.lineTo(plane.x,plane.y+34);ctx.lineTo(plane.x+3,plane.y+28+flame);ctx.lineTo(plane.x+8,plane.y+28);ctx.closePath();ctx.fill();
 }
 function drawFuelDepot(x,y){
- ctx.save();ctx.translate(x,y);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
+ ctx.save();ctx.translate(x,y);ctx.scale(.8,.8);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
  // base de concreto e estrutura metálica
  const base=ctx.createLinearGradient(-30,18,30,30);base.addColorStop(0,'#d9d7c8');base.addColorStop(.45,'#777f80');base.addColorStop(1,'#303b40');
  ctx.fillStyle=base;ctx.fillRect(-31,19,62,8);ctx.fillStyle='#1c3038';ctx.fillRect(-27,26,5,5);ctx.fillRect(22,26,5,5);
@@ -161,7 +161,7 @@ function drawFuelDepot(x,y){
  ctx.restore();
 }
 function drawObj(o){
- const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[68,68],bridge:[Math.max(260,o.w),60.8]};
+ const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[54.4,54.4],bridge:[Math.max(260,o.w),60.8]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
  if(o.type==='fuel')drawFuelDepot(o.x,o.y);
  else if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
@@ -177,12 +177,12 @@ function update(dt){
  if(keys.Space)fire();shotWait=Math.max(0,shotWait-dt);invuln=Math.max(0,invuln-dt);
  spawn-=dt;if(spawn<=0){spawnObject();spawn=48+Math.random()*35}
  for(const o of objects){o.y+=speed*dt;if(o.type==='heli'||o.type==='jet')o.x+=Math.sin(frame*.035+o.phase)*.8*dt;
-  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<35&&Math.abs(o.x-plane.x)<37&&Math.abs(o.x-plane.x)<34){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
+  if(o.type==='fuel'&&!o.dead&&Math.abs(o.y-plane.y)<28&&Math.abs(o.x-plane.x)<29.6&&Math.abs(o.x-plane.x)<27.2){const before=fuel;const gain=(speed<=2.2?.48:.22)*dt;fuel=Math.min(100,fuel+gain);if(fuel>before){refuelActive=true;if(refuelSoundWait<=0){sound('refuel');refuelSoundWait=18}}if(fuel>=99.8&&before<99.8){fuel=100;sound('full')}}
   if(o.type!=='fuel'&&o.type!=='bridge'&&Math.abs(o.y-plane.y)<19&&Math.abs(o.x-plane.x)<20)crash();
   if(o.type==='bridge'&&Math.abs(o.y-plane.y)<20){if(Math.abs(o.x-plane.x)<o.w/2){crash()}else{addScore(100);bridgePassed++;o.passed=true;sound('bridge')}}
  }
  objects=objects.filter(o=>o.y<H+40&&!o.collected&&!o.passed);
- for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?34:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?34:20)){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='fuel'?80:o.type==='heli'?150:o.type==='jet'?100:o.type==='boat'?30:60);explode(o.x,o.y);o.dead=true}}}}
+ for(const s of shots){s.y-=9*dt;for(const o of objects){if(Math.abs(s.x-o.x)<(o.type==='bridge'?o.w/2:o.type==='fuel'?27.2:20)&&Math.abs(s.y-o.y)<(o.type==='fuel'?27.2:20)){s.dead=true;o.hp--;if(o.hp<=0){addScore(o.type==='bridge'?500:o.type==='fuel'?80:o.type==='heli'?150:o.type==='jet'?100:o.type==='boat'?30:60);explode(o.x,o.y);o.dead=true}}}}
  shots=shots.filter(s=>s.y>-20&&!s.dead);objects=objects.filter(o=>!o.dead);
  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt}particles=particles.filter(p=>p.life>0);
  const r=river(plane.y);if(plane.x<r.l+8||plane.x>r.r-8||(r.fork>.62&&Math.abs(plane.x-r.center)<(12+56*r.fork)/2+7))crash();
