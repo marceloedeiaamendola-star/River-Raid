@@ -57,14 +57,32 @@ function sound(kind){
  try{
   audio=audio||new (window.AudioContext||window.webkitAudioContext)();
   if(audio.state==='suspended')audio.resume();
-  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
-  o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.0001,t);
-  const cfg={shot:[760,.055,'square'],boom:[105,.28,'sawtooth'],fuel:[620,.16,'triangle'],refuel:[520,.32,'sine'],full:[1040,.22,'triangle'],warn:[420,.3,'square'],hit:[75,.38,'sawtooth'],bridge:[190,.5,'sawtooth'] }[kind]||[440,.1,'square'];
-  o.type=cfg[2];o.frequency.setValueAtTime(cfg[0],t);
-  if(kind==='boom'||kind==='hit'||kind==='bridge')o.frequency.exponentialRampToValueAtTime(38,t+cfg[1]);
-  else if(kind==='fuel'||kind==='full')o.frequency.exponentialRampToValueAtTime(cfg[0]*1.45,t+cfg[1]);else if(kind==='refuel'){o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(980,t+.14);o.frequency.exponentialRampToValueAtTime(1320,t+.3)}
-  g.gain.exponentialRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+cfg[1]);
-  o.start(t);o.stop(t+cfg[1]+.02);
+  const t=audio.currentTime;
+  const osc=(type,freq,duration,peak=.08,endFreq=null)=>{
+   const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);
+   if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t+duration);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+   o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+duration+.02);
+  };
+  const noise=(duration,peak=.07,filterFreq=1400)=>{
+   const n=Math.max(1,Math.floor(audio.sampleRate*duration)),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+   const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
+   src.buffer=buf;filter.type='lowpass';filter.frequency.value=filterFreq;
+   g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+   src.connect(filter);filter.connect(g);g.connect(audio.destination);src.start(t);src.stop(t+duration);
+  };
+  switch(kind){
+   case 'shot': osc('square',920,.065,.045,460);noise(.045,.018,4200);break;
+   case 'boom': noise(.34,.15,850);osc('triangle',125,.28,.07,42);break;
+   case 'hit': noise(.42,.19,520);osc('sawtooth',88,.4,.09,28);break;
+   case 'bridge': noise(.5,.13,700);osc('sawtooth',175,.48,.08,34);break;
+   case 'warn': osc('square',520,.34,.055,760);osc('square',390,.34,.025,300);break;
+   case 'refuel': osc('sine',1180,.19,.045,920);osc('sine',1560,.14,.018,1320);break;
+   case 'full': osc('sine',1480,.42,.065,1880);osc('sine',1960,.34,.035,2200);break;
+   case 'extra': osc('square',660,.12,.045,880);setTimeout(()=>{if(!muted)try{const t2=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.setValueAtTime(990,t2);o.frequency.exponentialRampToValueAtTime(1320,t2+.16);g.gain.setValueAtTime(.04,t2);g.gain.exponentialRampToValueAtTime(.0001,t2+.2);o.connect(g);g.connect(audio.destination);o.start(t2);o.stop(t2+.22)}catch(e){}},130);break;
+   case 'fuel': osc('triangle',720,.16,.04,1050);break;
+  }
  }catch(e){}
 }
 function river(y,dist=distance){
@@ -87,7 +105,7 @@ function updateHud(){
 }
 function addScore(n){
  score+=n;
- while(score>=nextExtra&&jets<10){jets++;nextExtra+=10000;sound('full')}
+ while(score>=nextExtra&&jets<10){jets++;nextExtra+=10000;sound('extra')}
  if(score>best){best=score;localStorage.setItem('riverRaidBest',best)}
  updateHud();
 }
@@ -179,7 +197,7 @@ function drawObj(o){
 function update(dt){
  if(state!=='playing')return;frame++;const fast=keys.ArrowUp||keys.KeyW,slow=keys.ArrowDown||keys.KeyS;
  speed=Math.max(1.25,Math.min(5.2,speed+(fast?.075:slow?-.11:-.018)));
- distance+=speed*dt;fuel-=.0084*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash('fuel')}
+ distance+=speed*dt;fuel-=.0084*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio){engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);engineGain.gain.setTargetAtTime(fuel<25?.004:.018,audio.currentTime,.12)}if(fuel<=0){fuel=0;crash('fuel')}
  if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
  if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
  plane.x=Math.max(14,Math.min(W-14,plane.x));
