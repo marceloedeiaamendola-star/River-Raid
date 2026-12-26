@@ -54,18 +54,24 @@ const SUPABASE_URL='https://ootrlfvjvhcillfagfwk.supabase.co';
 const SUPABASE_KEY='sb_publishable_--6Cg0_SHADJWJ_lcnfRew_LAQFXqMk';
 let globalRecord={score:0,player_name:'ATARI'},globalRecordLoaded=false,recordPrompted=false,gameOverPending=false,planeExplosionFrames=0,endAfterExplosion=false;
 async function loadGlobalRecord(){
+ let timer;
  try{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+  const controller=new AbortController();timer=setTimeout(()=>controller.abort(),4500);
   const response=await fetch(SUPABASE_URL+'/rest/v1/all_gamers_record?select=player_name,score&id=eq.1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},signal:controller.signal});
   clearTimeout(timer);
   if(!response.ok)throw new Error('HTTP '+response.status);
   const rows=await response.json();
   if(rows.length)globalRecord=rows[0];
-  $('globalScore').textContent=String(globalRecord.score).padStart(5,'0');
-  $('globalPlayer').textContent=globalRecord.player_name;
-  $('recordStatus').textContent='RECORD GLOBAL';
+  const scoreNode=$('globalScore'),playerNode=$('globalPlayer'),statusNode=$('recordStatus');
+  if(scoreNode)scoreNode.textContent=String(globalRecord.score).padStart(5,'0');
+  if(playerNode)playerNode.textContent=globalRecord.player_name;
+  if(statusNode)statusNode.textContent='RECORD GLOBAL';
   globalRecordLoaded=true;return true;
- }catch(error){$('recordStatus').textContent='RECORD GLOBAL INDISPONÍVEL';globalRecordLoaded=false;return false;}
+ }catch(error){
+  clearTimeout(timer);
+  const statusNode=$('recordStatus');if(statusNode)statusNode.textContent='RECORD GLOBAL INDISPONÍVEL';
+  globalRecordLoaded=false;return false;
+ }
 }
 function requestRecordName(){
  return new Promise(resolve=>{
