@@ -44,23 +44,9 @@ footer{display:none}
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=480,H=720,plane={x:240,y:565,w:49.6,h:60.8};
-const playerSprite=new Image();playerSprite.src='./assets/f18-player.png';
+const spriteAtlas=new Image();spriteAtlas.src='./assets/realistic-atlas.webp';
+const spriteCell={player:[0,0],heli:[1,0],jet:[2,0],patrol:[0,1],boat:[1,1],bridge:[2,1],fuel:[0,2],boom:[1,2],depot:[2,2]};
 
-// Ilustrações SVG detalhadas geradas localmente: não dependem de downloads externos.
-const art={};
-function makeArt(key,body,w=128,h=160){
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+
- '<defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset=".35" stop-color="#738b9b"/><stop offset=".65" stop-color="#dbe7ed"/><stop offset="1" stop-color="#344957"/></linearGradient><linearGradient id="dark" x2="0" y2="1"><stop stop-color="#637d87"/><stop offset="1" stop-color="#172d38"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a2"/><stop offset=".45" stop-color="#e4a92d"/><stop offset="1" stop-color="#75451b"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="3"/></filter></defs>'+body+'</svg>';
- const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);art[key]=im;
-}
-makeArt('heli', '<ellipse cx="64" cy="83" rx="48" ry="9" fill="#06141c" opacity=".5" filter="url(#shadow)"/><path d="M62 16 L69 43 79 62 73 116 64 145 55 116 49 62 58 43Z" fill="url(#dark)" stroke="#b4c5c5" stroke-width="2"/><path d="M58 50 Q64 39 71 50 L74 72 54 72Z" fill="#173a49" stroke="#b9d8df" stroke-width="2"/><path d="M49 65 L12 79 10 92 52 83 M77 65 L116 79 118 92 76 83" fill="url(#metal)" stroke="#1b3039" stroke-width="3"/><path d="M64 19 L64 5 M9 5 L119 5 M64 5 L64 0" stroke="#b9c7ca" stroke-width="4" stroke-linecap="round"/><path d="M59 117 L69 117 82 132 46 132Z" fill="#273f48" stroke="#9eafb2" stroke-width="2"/>');
-makeArt('jet', '<ellipse cx="64" cy="83" rx="48" ry="10" fill="#06141c" opacity=".5" filter="url(#shadow)"/><path d="M64 8 L72 52 119 91 118 103 75 91 72 126 91 145 86 151 64 137 42 151 37 145 56 126 53 91 10 103 9 91 56 52Z" fill="url(#metal)" stroke="#263c48" stroke-width="3"/><path d="M64 17 L68 67 64 128 60 67Z" fill="#91b7c8" stroke="#edf8ff" stroke-width="2"/><path d="M58 43 Q64 32 70 43 L72 64 56 64Z" fill="#102b3b" stroke="#b5d2de" stroke-width="2"/><path d="M51 88 L77 88 70 102 58 102Z" fill="#405d6d"/><path d="M51 136 L59 139 56 155 49 151Z M69 139 L77 136 79 151 72 155Z" fill="#e56a34"/>');
-makeArt('boat', '<ellipse cx="64" cy="91" rx="39" ry="52" fill="#b9e7f1" opacity=".22"/><path d="M64 8 Q91 26 93 68 L82 133 64 151 46 133 35 68Q37 26 64 8Z" fill="#a62f2b" stroke="#e9e5d8" stroke-width="4"/><path d="M64 17 Q83 32 82 70 L75 119 64 132 53 119 46 70Q45 32 64 17Z" fill="url(#metal)" stroke="#263e49" stroke-width="3"/><rect x="50" y="50" width="28" height="34" rx="5" fill="#e9ece8" stroke="#334d59" stroke-width="3"/><rect x="54" y="54" width="20" height="12" fill="#416b7d"/><circle cx="64" cy="95" r="8" fill="#df3d2f" stroke="#fff" stroke-width="3"/><path d="M39 135 Q64 158 89 135" fill="none" stroke="#d8f5ff" stroke-width="5"/>');
-makeArt('patrol', '<ellipse cx="64" cy="88" rx="38" ry="52" fill="#b7e8f4" opacity=".25"/><path d="M64 8 Q89 31 91 70 L79 135 64 150 49 135 37 70Q39 31 64 8Z" fill="#334a45" stroke="#b5c5b9" stroke-width="4"/><path d="M47 53 L81 53 77 111 64 128 51 111Z" fill="#687b75" stroke="#1c2b2a" stroke-width="3"/><rect x="52" y="63" width="24" height="20" rx="3" fill="#1d3b4a"/><path d="M64 18 L64 4 M64 4 L64 0" stroke="#d7d8c9" stroke-width="4"/><circle cx="64" cy="98" r="7" fill="#d95d37"/>');
-makeArt('fuel', '<rect x="13" y="18" width="102" height="124" rx="12" fill="url(#gold)" stroke="#fff0a5" stroke-width="4"/><rect x="21" y="27" width="86" height="105" rx="8" fill="#c18b25" stroke="#65451d" stroke-width="3"/><rect x="30" y="39" width="68" height="79" rx="5" fill="#f6efcf" stroke="#d7b44b" stroke-width="3"/><path d="M54 53 H76 V82 H84 V94 H45 V82 H54Z" fill="#c83d31"/><path d="M76 58 Q91 58 91 72 V79" fill="none" stroke="#c83d31" stroke-width="7"/><circle cx="39" cy="30" r="4" fill="#fff2b1"/><circle cx="89" cy="30" r="4" fill="#fff2b1"/>');
-makeArt('bridge', '<path d="M4 132 V35 H124 V132" fill="none" stroke="#b7c7ca" stroke-width="7"/><path d="M4 38 L124 128 M124 38 L4 128 M4 80 L124 80 M34 38 V128 M94 38 V128" stroke="#687f87" stroke-width="7" fill="none"/><path d="M4 35 H124 M4 132 H124" stroke="#e4c17a" stroke-width="8"/><path d="M4 85 H124" stroke="#f4d99a" stroke-width="4"/><path d="M9 139 H119" stroke="#1b2c34" stroke-width="8"/>');
-makeArt('depot', '<rect x="8" y="92" width="112" height="56" rx="5" fill="#344c4d" stroke="#d4a83e" stroke-width="4"/><g fill="url(#metal)" stroke="#344c58" stroke-width="3"><path d="M18 91 V45 Q18 20 43 20 Q68 20 68 45 V91Z"/><path d="M62 91 V36 Q62 10 88 10 Q114 10 114 36 V91Z"/></g><path d="M19 55 H67 M63 48 H113" stroke="#b83c32" stroke-width="9"/><path d="M15 92 H118" stroke="#e5b944" stroke-width="5"/><path d="M24 100 V140 M103 100 V140" stroke="#c9a64b" stroke-width="5"/>');
-makeArt('boom', '<circle cx="64" cy="80" r="38" fill="#9c3222" opacity=".55" filter="url(#shadow)"/><path d="M64 5 L78 39 112 20 96 57 128 76 91 87 105 126 70 105 50 155 43 105 5 118 29 82 0 57 39 53Z" fill="#e45b22" stroke="#6e271d" stroke-width="3"/><path d="M64 28 L75 59 100 55 82 78 92 103 65 91 43 112 48 82 25 68 53 63Z" fill="#ffd15b"/><circle cx="64" cy="76" r="18" fill="#fff2a5"/>');
 
 const $=id=>document.getElementById(id);
 const keys={},touchButtons=[...document.querySelectorAll('[data-key]')];
@@ -111,6 +97,7 @@ function fire(){
  if(shotWait>0||state!=='playing')return;shots.push({x:plane.x,y:plane.y-24});shotWait=13;sound('shot');
 }
 function explode(x,y,color='#ffbd55'){
+ particles.push({x,y,vx:0,vy:0,life:22,sprite:true,color});
  for(let i=0;i<13;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:24+Math.random()*14,color})}
  sound('boom');
 }
@@ -136,35 +123,23 @@ function drawLand(){
  // берег iluminado, com espuma sutil
  for(let y=0;y<H;y+=5){const r=river(y);ctx.fillStyle='#c2a65c';ctx.fillRect(r.l,y,2,2);ctx.fillRect(r.r-2,y,2,2)}
 }
+function drawSprite(key,x,y,w,h,alpha=1){
+ if(!spriteAtlas.complete||!spriteAtlas.naturalWidth)return false;
+ const cell=spriteCell[key];if(!cell)return false;
+ ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(spriteAtlas,cell[0]*48,cell[1]*60,48,60,x-w/2,y-h/2,w,h);ctx.restore();return true;
+}
 function drawPlane(){
- ctx.save();ctx.translate(plane.x,plane.y);
- if(invuln>0&&frame%8<4)ctx.globalAlpha=.5;
- if(playerSprite.complete&&playerSprite.naturalWidth){
-  // Fotografia superior do F/A-18 fornecida como referência, com fundo removido.
-  ctx.shadowColor='#071b2a';ctx.shadowBlur=8;
-  ctx.drawImage(playerSprite,-29.6,-36,59.2,72);
-  ctx.shadowBlur=0;
-  // Pós-combustores discretos, animados conforme a velocidade.
-  const flame=8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2;
-  const grad=ctx.createLinearGradient(0,28,0,28+flame);
-  grad.addColorStop(0,'rgba(255,245,190,.95)');grad.addColorStop(.35,'rgba(255,145,45,.9)');grad.addColorStop(1,'rgba(255,65,20,0)');
-  ctx.fillStyle=grad;
-  ctx.beginPath();ctx.moveTo(-8,32);ctx.lineTo(-3,32+flame);ctx.lineTo(0,35);ctx.lineTo(3,32+flame);ctx.lineTo(8,32);ctx.closePath();ctx.fill();
- }else{
-  ctx.fillStyle='#dce8ed';ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(7,12);ctx.lineTo(14,24);ctx.lineTo(0,20);ctx.lineTo(-14,24);ctx.lineTo(-7,12);ctx.closePath();ctx.fill();
- }
- ctx.restore();
+ ctx.save();if(invuln>0&&frame%8<4)ctx.globalAlpha=.48;ctx.shadowColor='#06131d';ctx.shadowBlur=8;
+ if(!drawSprite('player',plane.x,plane.y,59.2,72)){ctx.fillStyle='#dce8ed';ctx.fillRect(plane.x-12,plane.y-25,24,50)}
+ ctx.shadowBlur=0;ctx.restore();
+ const flame=8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2,grad=ctx.createLinearGradient(plane.x,plane.y+28,plane.x,plane.y+28+flame);
+ grad.addColorStop(0,'rgba(255,245,190,.95)');grad.addColorStop(.35,'rgba(255,145,45,.9)');grad.addColorStop(1,'rgba(255,65,20,0)');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-8,plane.y+28);ctx.lineTo(plane.x-3,plane.y+28+flame);ctx.lineTo(plane.x,plane.y+34);ctx.lineTo(plane.x+3,plane.y+28+flame);ctx.lineTo(plane.x+8,plane.y+28);ctx.closePath();ctx.fill();
 }
 function drawObj(o){
- ctx.save();ctx.translate(o.x,o.y);
- const im=art[o.type==='heli'?'heli':o.type==='jet'?'jet':o.type==='boat'?'boat':o.type==='patrol'?'patrol':o.type==='fuel'?'fuel':o.type==='bridge'?'bridge':''];
- if(im&&im.complete&&im.naturalWidth){
-  const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[33.6,35.2],bridge:[Math.max(260,o.w),60.8]};
-  const z=sizes[o.type]||[48,48];ctx.shadowColor='#020a10';ctx.shadowBlur=9;ctx.drawImage(im,-z[0]/2,-z[1]/2,z[0],z[1]);ctx.shadowBlur=0;
- }else{
-  // Fallback de carregamento, mantendo os alvos visíveis.
-  const g=ctx.createLinearGradient(-16,-14,16,14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(-15,-13,30,26);ctx.strokeStyle='#d7e5e6';ctx.lineWidth=2;ctx.strokeRect(-15,-13,30,26);
- }
+ const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[33.6,35.2],bridge:[Math.max(260,o.w),60.8]};
+ const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
+ if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
  ctx.restore();
 }
 function update(dt){
@@ -190,9 +165,10 @@ function update(dt){
 }
 function render(){
  ctx.clearRect(0,0,W,H);drawLand();
+ const bank=river(112);if(spriteAtlas.complete&&spriteAtlas.naturalWidth){drawSprite('depot',Math.max(25,bank.l-28),112,62,58)}
  for(const o of objects)drawObj(o);
  ctx.fillStyle='#ffe58b';for(const s of shots)ctx.fillRect(s.x-2,s.y-9,4,13);
- for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.sprite?20:35));if(p.sprite&&art.boom&&art.boom.complete&&art.boom.naturalWidth){const z=90*(p.life/20);ctx.drawImage(art.boom,p.x-z/2,p.y-z/2,z,z);continue}ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,3*p.life/35),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.sprite?22:35));if(p.sprite){const z=78*(p.life/22);drawSprite('boom',p.x,p.y,z,z,Math.max(0,p.life/22));continue}ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,3*p.life/35),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;
  drawPlane();
  // HUD superior reforçado: combustível permanece visível dentro da área de jogo.
  ctx.fillStyle='rgba(4,17,25,.94)';ctx.fillRect(0,0,W,62);ctx.fillStyle='#d4f0df';ctx.font='bold 13px monospace';ctx.fillText('RIVER RAID',12,20);ctx.fillStyle='#f6db72';ctx.textAlign='right';ctx.fillText('SECTOR '+(1+Math.floor(distance/2100)),468,20);ctx.textAlign='left';
