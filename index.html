@@ -195,10 +195,33 @@ function drawFuelDepot(x,y){
  ctx.fillStyle='#e5b83e';ctx.fillRect(-29,-30,58,10);ctx.fillStyle='#4c2420';ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillText('FUEL',0,-22);
  ctx.restore();
 }
+function drawBridge(o){
+ const left=o.x-o.w/2,right=o.x+o.w/2,y=o.y;
+ const deckH=24,railY=y-18;
+ ctx.save();
+ ctx.shadowColor='#06131d';ctx.shadowBlur=9;
+ // Pilares e encontros nas duas margens.
+ const pier=ctx.createLinearGradient(0,y-5,0,y+34);pier.addColorStop(0,'#d8d6c8');pier.addColorStop(1,'#596b70');
+ ctx.fillStyle=pier;
+ for(const x of [left+5,right-11]){ctx.fillRect(x,y-5,6,38);ctx.fillRect(x-5,y+27,16,7)}
+ // Tabuleiro contínuo de margem a margem.
+ const deck=ctx.createLinearGradient(0,y-13,0,y+13);deck.addColorStop(0,'#e2e4dc');deck.addColorStop(.18,'#9ba8a8');deck.addColorStop(.55,'#596a70');deck.addColorStop(1,'#263b43');
+ ctx.fillStyle=deck;ctx.fillRect(left,y-12,o.w,deckH);
+ ctx.fillStyle='#27383e';ctx.fillRect(left,y-2,o.w,10);
+ // Faixa central e marcações da pista.
+ ctx.strokeStyle='#f2d77b';ctx.lineWidth=2;ctx.setLineDash([13,10]);ctx.beginPath();ctx.moveTo(left+8,y+3);ctx.lineTo(right-8,y+3);ctx.stroke();ctx.setLineDash([]);
+ // Guarda-corpos superiores e montantes.
+ ctx.fillStyle='#e5e9e4';ctx.fillRect(left,y-19,o.w,4);ctx.fillRect(left,y+10,o.w,4);
+ ctx.fillStyle='#53666c';
+ for(let x=left+8;x<right-3;x+=18){ctx.fillRect(x,y-19,3,33)}
+ ctx.fillStyle='#f5f1d9';ctx.fillRect(left,y-21,o.w,2);ctx.fillRect(left,y+14,o.w,2);
+ ctx.restore();
+}
 function drawObj(o){
- const sizes={heli:[35.496,46.512],jet:[36.72,47.6],boat:[33.12,51.84],patrol:[31.68,50.4],fuel:[48.96,48.96],bridge:[Math.max(234,o.w*.9),54.72]};
+ const sizes={heli:[35.496,46.512],jet:[36.72,47.6],boat:[33.12,51.84],patrol:[31.68,50.4],fuel:[48.96,48.96]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
  if(o.type==='fuel')drawFuelDepot(o.x,o.y);
+ else if(o.type==='bridge')drawBridge(o);
  else if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
  if(o.type==='heli'){ctx.save();ctx.translate(o.x,o.y-14);ctx.rotate(frame%8<4?0:Math.PI/2);ctx.strokeStyle='#17252b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-15.3,0);ctx.lineTo(15.3,0);ctx.stroke();ctx.strokeStyle='#d7e5df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-12.75,-1);ctx.lineTo(12.75,-1);ctx.stroke();ctx.restore()}
  ctx.restore();
