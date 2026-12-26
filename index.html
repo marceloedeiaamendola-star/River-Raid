@@ -111,13 +111,13 @@ function explode(x,y,color='#ffbd55'){
  for(let i=0;i<13;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:24+Math.random()*14,color})}
  sound('boom');
 }
-function crash(){
+function crash(reason='collision'){
  if(invuln>0)return;
  explode(plane.x,plane.y,'#ff765e');sound('hit');jets--;updateHud();
  if(jets<=0){state='over';showEnd()}
  else{
   plane.x=240;distance=checkpointDistance;bridgeAt=checkpointDistance+2100;
-  objects=[];shots=[];fuel=100;invuln=130;
+  objects=[];shots=[];if(reason==='fuel')fuel=100;invuln=130;
  }
 }
 function showEnd(){
@@ -179,7 +179,7 @@ function drawObj(o){
 function update(dt){
  if(state!=='playing')return;frame++;const fast=keys.ArrowUp||keys.KeyW,slow=keys.ArrowDown||keys.KeyS;
  speed=Math.max(1.25,Math.min(5.2,speed+(fast?.075:slow?-.11:-.018)));
- distance+=speed*dt;fuel-=.0084*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash()}
+ distance+=speed*dt;fuel-=.0084*dt;refuelSoundWait=Math.max(0,refuelSoundWait-dt);refuelActive=false;if(engineOsc&&audio)engineOsc.frequency.setTargetAtTime(42+speed*17,audio.currentTime,.08);if(fuel<=0){fuel=0;crash('fuel')}
  if(fuel<25&&Math.floor(frame/38)!==Math.floor((frame-dt)/38))sound('warn');
  if(keys.ArrowLeft||keys.KeyA)plane.x-=4.2*dt;if(keys.ArrowRight||keys.KeyD)plane.x+=4.2*dt;
  plane.x=Math.max(14,Math.min(W-14,plane.x));
