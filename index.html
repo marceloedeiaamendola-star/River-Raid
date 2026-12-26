@@ -43,7 +43,7 @@ footer{display:none}
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=480,H=720,plane={x:240,y:565,w:44.64,h:54.72};
+const W=480,H=720,plane={x:240,y:565,w:37.944,h:46.512};
 const spriteAtlas=new Image();spriteAtlas.src='./assets/realistic-atlas.webp';
 const spriteCell={player:[0,0],heli:[1,0],jet:[2,0],patrol:[0,1],boat:[1,1],bridge:[2,1],fuel:[0,2],boom:[1,2],depot:[2,2]};
 
@@ -153,7 +153,7 @@ function drawLand(){
  for(let y=0;y<H;y+=14){const r=river(y);ctx.fillStyle='#164c3a';ctx.fillRect(0,y,Math.max(0,r.l),14);ctx.fillRect(r.r,y,Math.max(0,W-r.r),14);
   for(let x=8;x<r.l;x+=23){const h=(x*17+y*7)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}for(let x=r.r+8;x<W;x+=23){const h=(x*11+y*5)%19;ctx.fillStyle=(x+y)%3?'#27704d':'#a3a64c';ctx.fillRect(x,y+h,2,2)}
  }
- for(let y=0;y<H;y+=8){const r=river(y),water=ctx.createLinearGradient(r.l,y,r.r,y+8);water.addColorStop(0,'#0067b5');water.addColorStop(.22,'#0087d4');water.addColorStop(.52,'#159ee8');water.addColorStop(.82,'#0784d2');water.addColorStop(1,'#005fae');ctx.fillStyle=water;ctx.fillRect(r.l,y,r.r-r.l,8);
+ for(let y=0;y<H;y+=8){const r=river(y),water=ctx.createLinearGradient(r.l,y,r.r,y+8);water.addColorStop(0,'#004fc2');water.addColorStop(.22,'#0068e8');water.addColorStop(.52,'#0878f5');water.addColorStop(.82,'#0068e8');water.addColorStop(1,'#0048b8');ctx.fillStyle=water;ctx.fillRect(r.l,y,r.r-r.l,8);
   if(r.fork>.04){const iw=12+56*r.fork;ctx.fillStyle='#205d43';ctx.fillRect(r.center-iw/2,y,iw,8);ctx.fillStyle='#2c7650';ctx.fillRect(r.center-iw/2+3,y+1,iw-6,2)}
   ctx.fillStyle='#7ed8e5';for(let k=0;k<4;k++){const x=r.l+((y*13+k*79+Math.floor(distance*.7))%(Math.max(1,r.r-r.l)));if(r.fork<.2||Math.abs(x-r.center)>35*r.fork)ctx.fillRect(x,y+2+(k%2)*3,7+(k%3)*4,1)}
  }
@@ -167,14 +167,14 @@ function drawSprite(key,x,y,w,h,alpha=1){
 }
 function drawPlane(){
  ctx.save();if(invuln>0&&frame%8<4)ctx.globalAlpha=.48;ctx.shadowColor='#06131d';ctx.shadowBlur=8;
- if(!drawSprite('player',plane.x,plane.y,59.2,72)){ctx.fillStyle='#dce8ed';ctx.fillRect(plane.x-10.8,plane.y-22.5,21.6,45)}
+ if(!drawSprite('player',plane.x,plane.y,50.32,61.2)){ctx.fillStyle='#dce8ed';ctx.fillRect(plane.x-9.18,plane.y-19.125,18.36,38.25)}
  ctx.shadowBlur=0;ctx.restore();
- const flame=(8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2)*.9,grad=ctx.createLinearGradient(plane.x,plane.y+25.2,plane.x,plane.y+25.2+flame);
+ const flame=(8+Math.min(12,speed*1.7)+Math.sin(frame*.6)*2)*.765,grad=ctx.createLinearGradient(plane.x,plane.y+21.42,plane.x,plane.y+25.2+flame);
  grad.addColorStop(0,'rgba(255,245,190,.95)');grad.addColorStop(.35,'rgba(255,145,45,.9)');grad.addColorStop(1,'rgba(255,65,20,0)');
- ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-7.2,plane.y+25.2);ctx.lineTo(plane.x-2.7,plane.y+25.2+flame);ctx.lineTo(plane.x,plane.y+30.6);ctx.lineTo(plane.x+2.7,plane.y+25.2+flame);ctx.lineTo(plane.x+7.2,plane.y+25.2);ctx.closePath();ctx.fill();
+ ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(plane.x-6.12,plane.y+25.2);ctx.lineTo(plane.x-2.295,plane.y+25.2+flame);ctx.lineTo(plane.x,plane.y+26.01);ctx.lineTo(plane.x+2.295,plane.y+25.2+flame);ctx.lineTo(plane.x+6.12,plane.y+25.2);ctx.closePath();ctx.fill();
 }
 function drawFuelDepot(x,y){
- ctx.save();ctx.translate(x,y);ctx.scale(.72,.72);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
+ ctx.save();ctx.translate(x,y);ctx.scale(.648,.648);ctx.shadowColor='#02070b';ctx.shadowBlur=9;
  // base de concreto e estrutura metálica
  const base=ctx.createLinearGradient(-30,18,30,30);base.addColorStop(0,'#d9d7c8');base.addColorStop(.45,'#777f80');base.addColorStop(1,'#303b40');
  ctx.fillStyle=base;ctx.fillRect(-31,19,62,8);ctx.fillStyle='#1c3038';ctx.fillRect(-27,26,5,5);ctx.fillRect(22,26,5,5);
@@ -193,10 +193,11 @@ function drawFuelDepot(x,y){
  ctx.restore();
 }
 function drawObj(o){
- const sizes={heli:[46.4,60.8],jet:[43.2,56],boat:[36.8,57.6],patrol:[35.2,56],fuel:[54.4,54.4],bridge:[Math.max(260,o.w),60.8]};
+ const sizes={heli:[41.76,54.72],jet:[36.72,47.6],boat:[33.12,51.84],patrol:[31.68,50.4],fuel:[48.96,48.96],bridge:[Math.max(234,o.w*.9),54.72]};
  const z=sizes[o.type]||[42,42];ctx.save();ctx.shadowColor='#020a10';ctx.shadowBlur=8;
  if(o.type==='fuel')drawFuelDepot(o.x,o.y);
  else if(!drawSprite(o.type,o.x,o.y,z[0],z[1])){const g=ctx.createLinearGradient(o.x-16,o.y-14,o.x+16,o.y+14);g.addColorStop(0,'#f4e7b5');g.addColorStop(.5,'#9e7444');g.addColorStop(1,'#293d48');ctx.fillStyle=g;ctx.fillRect(o.x-15,o.y-13,30,26)}
+ if(o.type==='heli'){ctx.save();ctx.translate(o.x,o.y-18);ctx.rotate(frame%8<4?0:Math.PI/2);ctx.strokeStyle='#17252b';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();ctx.strokeStyle='#d7e5df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-15,-1);ctx.lineTo(15,-1);ctx.stroke();ctx.restore()}
  ctx.restore();
 }
 function update(dt){
