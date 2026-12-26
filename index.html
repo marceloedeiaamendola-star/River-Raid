@@ -222,7 +222,7 @@ async function finishGlobalRecord(finalScore){
    clearTimeout(timer);if(!response.ok)throw new Error('HTTP '+response.status);
    const payload=await response.json();
    const saved=Array.isArray(payload)?payload[0]:payload;
-   if(saved&&Number(saved.score)>=finalScore){
+   if(saved&&Number(saved.score)===finalScore&&String(saved.player_name).trim()===name){
     globalRecord=saved;globalRecordLoaded=true;
     const scoreNode=$('globalScore'),playerNode=$('globalPlayer');
     if(scoreNode)scoreNode.textContent=String(globalRecord.score).padStart(5,'0');
