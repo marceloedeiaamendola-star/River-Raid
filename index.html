@@ -36,7 +36,7 @@ footer{display:none}
 <body>
 <div id="app">
 <header><div class="brand">RIVER RAID<small>MR@ SYSTEMS · 1982 / REIMAGINED</small></div><button class="donate" id="donate" type="button">♥ DOAR R$ 1</button><div class="stats"><div>SCORE<b id="score">00000</b></div><div>HI<b id="best">00000</b></div><div>JETS<b id="jets">3</b></div></div></header>
-<div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p><b>CONTROLES POR TOQUE</b><br>Arraste para os lados: mova o jato.<br>Toque na tela: atire.<br>Deslize para cima: acelere.<br>Deslize para baixo: desacelere.</p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">00000</span><span class="record-player" id="globalPlayer">ATARI</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div><div class="version-footer">v1.1.27 by MR@ Systems · date: Dec-26-2026</div></div><div id="recordNameModal" class="record-modal hidden"><form id="recordNameForm" class="record-dialog"><h2>🏆 NOVO ALL GAMERS RECORD!</h2><p>Digite seu nome para registrar seu recorde (até 12 caracteres).</p><input id="recordNameInput" type="text" maxlength="12" autocomplete="nickname" placeholder="Seu nome" required><p id="recordNameError" class="record-error"></p><button type="submit">REGISTRAR RECORDE</button></form></div></div></div><section class="donation" id="donationPage" aria-label="Doação Pix"><div><h2>Obrigado por apoiar!</h2><p>Se você gostou do jogo, considere contribuir com R$ 1 via Pix.</p><canvas id="donationQr" width="308" height="308" aria-label="QR Code Pix para doação"></canvas><p>Abra o aplicativo do seu banco e escaneie o QR Code.</p><button id="back" type="button">VOLTAR AO JOGO</button></div></section>
+<div id="stage"><canvas id="game" width="480" height="720" aria-label="Jogo River Raid"></canvas><div id="overlay"><div class="panel"><div class="sub">MR@ SYSTEMS APRESENTA</div><h1>RIVER RAID</h1><p>Sobrevoe o rio, destrua os inimigos e atravesse as pontes. Controle o combustível: desacelere sobre os depósitos para reabastecer.</p><p><b>CONTROLES POR TOQUE</b><br>Arraste para os lados: mova o jato.<br>Toque na tela: atire.<br>Deslize para cima: acelere.<br>Deslize para baixo: desacelere.</p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">00000</span><span class="record-player" id="globalPlayer">ATARI</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div><button class="primary" id="start">INICIAR MISSÃO</button><div class="sub">INSERT COIN? NÃO. É GRÁTIS.</div><div class="version-footer">v1.1.28 by MR@ Systems · date: Dec-26-2026</div></div><div id="recordNameModal" class="record-modal hidden"><form id="recordNameForm" class="record-dialog"><h2>🏆 NOVO ALL GAMERS RECORD!</h2><p>Digite seu nome para registrar seu recorde (até 12 caracteres).</p><input id="recordNameInput" type="text" maxlength="12" autocomplete="nickname" placeholder="Seu nome" required><p id="recordNameError" class="record-error"></p><button type="submit">REGISTRAR RECORDE</button></form></div></div></div><section class="donation" id="donationPage" aria-label="Doação Pix"><div><h2>Obrigado por apoiar!</h2><p>Se você gostou do jogo, considere contribuir com R$ 1 via Pix.</p><canvas id="donationQr" width="308" height="308" aria-label="QR Code Pix para doação"></canvas><p>Abra o aplicativo do seu banco e escaneie o QR Code.</p><button id="back" type="button">VOLTAR AO JOGO</button></div></section>
 
 
 
@@ -191,17 +191,15 @@ function crash(reason='collision'){
  if(invuln>0||planeExplosionFrames>0||state!=='playing')return;
  explode(plane.x,plane.y,'#ff765e',60);sound('hit');jets--;updateHud();
  const deathX=plane.x;
+ const deathRiver=river(plane.y);
+ const deathLane=deathX<deathRiver.center?-1:1;
  planeExplosionFrames=60;
  if(jets<=0){endAfterExplosion=true;}
  else{
   distance=checkpointDistance;bridgeAt=checkpointDistance+2100;
   const spawnRiver=river(plane.y);
-  const leftBounds=riverChannel(spawnRiver,-1,plane.w/2+8);
-  const rightBounds=riverChannel(spawnRiver,1,plane.w/2+8);
-  const leftCenter=(leftBounds.min+leftBounds.max)/2;
-  const rightCenter=(rightBounds.min+rightBounds.max)/2;
-  const nearestBounds=Math.abs(deathX-leftCenter)<=Math.abs(deathX-rightCenter)?leftBounds:rightBounds;
-  plane.x=(nearestBounds.min+nearestBounds.max)/2;
+  const spawnBounds=riverChannel(spawnRiver,deathLane,plane.w/2+8);
+  plane.x=(spawnBounds.min+spawnBounds.max)/2;
   objects=[];shots=[];if(reason==='fuel')fuel=100;invuln=0;
  }
 }
